@@ -6,9 +6,9 @@ import { normalizeInvites } from "./entourage";
 
 export const CONTENT_TAG = "wedding-content";
 
-/** A site photo (/images/…) that is no longer in /public, e.g. after the photo folders were replaced. */
-const missingLocal = (src?: string) => {
-  if (!src?.startsWith("/images/")) return false; // uploads (/api/photo/…) and remote links are left alone
+/** A site file (/images/…, /og/…) that is no longer in /public, e.g. after the photo folders were replaced. */
+export const missingLocal = (src?: string) => {
+  if (!src?.startsWith("/") || src.startsWith("//") || src.startsWith("/api/")) return false; // uploads (/api/photo/…) and remote links are left alone
   try { return !existsSync(join(process.cwd(), "public", decodeURIComponent(src.split("?")[0]))); } catch { return false; }
 };
 
