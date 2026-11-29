@@ -1,6 +1,6 @@
 "use client";
 import type { Invite, InviteStatus, Wedding } from "@/lib/wedding";
-import { BEARER_TYPES, GROUPS, STATUS_LABEL, groupInvites, roleFor, slotOf, statusOf, type Group, type Member } from "@/lib/entourage";
+import { BEARER_TYPES, GROUPS, STATUS_LABEL, groupInvites, honorTitleOf, roleFor, slotOf, statusOf, type Group, type Member } from "@/lib/entourage";
 import { Card, Grid } from "./fields";
 import { Icon } from "./icons";
 
@@ -59,14 +59,15 @@ export default function EntourageEditor({ w, onChange }: { w: Wedding; onChange:
   type List = { key: string; label: string; addLabel: string; members: Member[]; role: string; bearers?: boolean };
   const builtIn = (g: Group): List => {
     const meta = GROUPS.find((x) => x.key === g)!;
-    return { key: g, label: meta.label, addLabel: meta.add, members: groups[g], bearers: g === "bearers",
+    const honor = g === "maidOfHonor" ? honorTitleOf(w) : "";
+    return { key: g, label: honor || meta.label, addLabel: honor ? `Add ${honor.toLowerCase()}` : meta.add, members: groups[g], bearers: g === "bearers",
       role: roleFor({ group: g, sub: g === "bearers" ? "Ring Bearer" : undefined }, w) };
   };
   // roles that are now built in (candle, veil, cord sponsors…) no longer need their own custom list
   const nowBuiltIn = new Set<string>(["parentsGroom", "parentsBride", "candleSponsors", "veilSponsors", "cordSponsors"]);
   const custom = (w.customRoles ?? []).filter((c) => (c.label.trim() || c.ask.trim()) && !nowBuiltIn.has(slotOf(c.ask || c.label)?.group ?? ""));
   const cards: { title: string; lists: List[]; cols?: 2 | 3 }[] = [
-    ...CARDS.map((c) => ({ title: c.title, cols: c.cols, lists: c.groups.map(builtIn) })),
+    ...CARDS.map((c) => ({ title: c.title.replace("matron of honor", honorTitleOf(w).toLowerCase()), cols: c.cols, lists: c.groups.map(builtIn) })),
     ...(custom.length ? [{ title: "Your own roles", lists: custom.map((c) => {
       const label = c.label.trim() || c.ask.trim();
       return { key: `custom:${label}`, label, addLabel: `Add to ${label.toLowerCase()}`, members: groups.custom.filter((m) => m.sub === label), role: c.ask.trim() || label };

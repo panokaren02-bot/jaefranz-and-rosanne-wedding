@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { findInvite, slugify, type Invite, type Wedding } from "@/lib/wedding";
-import { slotOf, statusOf, type Group } from "@/lib/entourage";
+import { slotOf, statusOf, withHonorTitle, type Group } from "@/lib/entourage";
 import { useWedding } from "./WeddingProvider";
 import Monogram from "./Monogram";
 import LetterMessage from "./LetterMessage";
@@ -67,7 +67,7 @@ export default function PersonalLetter() {
         <div className={`letter-question is-${status}`}>
           {status === "pending" && (
             <p className="letter-ask">
-              Will you be <em>{invite.role}</em>?
+              Will you be <em>{withHonorTitle(invite.role, wedding)}</em>?
             </p>
           )}
 

@@ -141,6 +141,8 @@ export const defaultWedding = {
   customRoles: [] as CustomRole[],
   // the line under "The Entourage" heading: the two families' surnames
   entourageFamilies: "Carcueva – Enolpe",
+  // the bride's honor attendant: "Matron of Honor" (married) or "Maid of Honor" (unmarried) — switch in the dashboard (Entourage)
+  honorTitle: "Matron of Honor" as HonorTitle,
   // No names in the code: every invite (and so the whole Entourage) comes from the "Invites" tab
   // of the Google Sheet, loaded through the Apps Script web app (see lib/content.ts).
   invites: [] as Invite[],
@@ -333,6 +335,7 @@ export type RsvpMode = "input" | "search";
 export type GuestEntry = { name: string; pax: number };
 export type InviteStatus = "pending" | "approved" | "declined";
 export type CustomRole = { label: string; ask: string };
+export type HonorTitle = "Maid of Honor" | "Matron of Honor";
 export type Invite = { name: string; nickname: string; role: string; status?: InviteStatus; respondedAt?: string };
 export const photoSlotInfo = {
   hero: "Hero (top of the page)",

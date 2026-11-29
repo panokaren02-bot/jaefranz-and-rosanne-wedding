@@ -1,4 +1,4 @@
-import type { CustomRole, Invite, InviteStatus, Wedding } from "./wedding";
+import type { CustomRole, HonorTitle, Invite, InviteStatus, Wedding } from "./wedding";
 
 // The Entourage is built from the personal invites: an invite's role ("our Ninong",
 // "Chan’s Best Man", "part of our bride’s squad", "our ring bearer"…) puts the person in a group.
@@ -10,7 +10,7 @@ export type Group =
 export type Slot = { group: Group; sub?: string }; // sub = bearer title ("Ring Bearer") or a custom role's label
 
 // In the order of the printed entourage. (Keys kept from earlier versions so saved invites keep their place:
-// maidOfHonor = Matron of Honor, groomSquad = Groomsmen, brideSquad = Bridesmaid, ninongs/ninangs = Principal Sponsors.)
+// maidOfHonor = Maid / Matron of Honor (see honorTitleOf), groomSquad = Groomsmen, brideSquad = Bridesmaid, ninongs/ninangs = Principal Sponsors.)
 export const GROUPS: { key: Group; label: string; add: string }[] = [
   { key: "parentsGroom", label: "Parents of the Groom", add: "Add parent of the groom" },
   { key: "parentsBride", label: "Parents of the Bride", add: "Add parent of the bride" },
@@ -73,8 +73,13 @@ export function slotOf(role: string, custom: CustomRole[] = []): Slot | null {
   return null;
 }
 
+/** The bride's honor attendant title chosen in the dashboard (Matron of Honor unless Maid of Honor is picked). */
+export const honorTitleOf = (w: { honorTitle?: string }): HonorTitle => (w.honorTitle === "Maid of Honor" ? "Maid of Honor" : "Matron of Honor");
+/** A role text with "maid/matron of honor" switched to the chosen title ("Rosanne’s Matron of Honor" → "Rosanne’s Maid of Honor"). */
+export const withHonorTitle = (role: string, w: { honorTitle?: string }) => role.replace(/\b(maid|matron) of honou?r\b/i, honorTitleOf(w));
+
 /** The "Will you be …?" text for a group. */
-export function roleFor(s: Slot, w: Pick<Wedding, "groom" | "bride">): string {
+export function roleFor(s: Slot, w: Pick<Wedding, "groom" | "bride"> & { honorTitle?: string }): string {
   switch (s.group) {
     case "parentsGroom": return "one of the Parents of the Groom";
     case "parentsBride": return "one of the Parents of the Bride";
@@ -84,7 +89,7 @@ export function roleFor(s: Slot, w: Pick<Wedding, "groom" | "bride">): string {
     case "veilSponsors": return "our veil sponsor";
     case "cordSponsors": return "our cord sponsor";
     case "bestMan": return `${w.groom}’s Best Man`;
-    case "maidOfHonor": return `${w.bride}’s Matron of Honor`;
+    case "maidOfHonor": return `${w.bride}’s ${honorTitleOf(w)}`;
     case "groomSquad": return "one of our groomsmen";
     case "brideSquad": return "one of our bridesmaids";
     case "bearers": return `our ${(s.sub || "Bearer").trim().toLowerCase().replace(/^bible\b/, "Bible")}`;
@@ -96,7 +101,7 @@ export function roleFor(s: Slot, w: Pick<Wedding, "groom" | "bride">): string {
 export const BEARER_TYPES = ["Bible Bearer", "Ring Bearer", "Coin Bearer"];
 
 /** Suggestions for the invite "Role" field: the built-in roles, then your own. */
-export function roleSuggestions(w: Pick<Wedding, "groom" | "bride" | "customRoles">): string[] {
+export function roleSuggestions(w: Pick<Wedding, "groom" | "bride" | "customRoles"> & { honorTitle?: string }): string[] {
   return GROUPS.flatMap((g) => g.key === "custom" ? (w.customRoles ?? []).map((c) => c.ask.trim()).filter(Boolean)
     : g.key === "bearers" ? BEARER_TYPES.map((sub) => roleFor({ group: "bearers", sub }, w)) : [roleFor({ group: g.key }, w)]);
 }

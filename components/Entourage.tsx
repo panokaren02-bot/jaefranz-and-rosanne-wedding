@@ -2,7 +2,7 @@
 // The Entourage, laid out like the printed programme: paired roles face each other across the centre
 // (left side right-aligned, right side left-aligned), the sponsor and bearer trios sit side by side,
 // and singles are centred. Only Approved people are shown.
-import { siteEntourage, customGroups, type Group as GroupKey } from "@/lib/entourage";
+import { siteEntourage, customGroups, honorTitleOf, type Group as GroupKey } from "@/lib/entourage";
 import { useWedding } from "./WeddingProvider";
 import Photo from "./Photo";
 
@@ -113,7 +113,7 @@ export default function Entourage() {
             { title: "Veil Sponsors", names: names("veilSponsors") },
             { title: "Cord Sponsors", names: names("cordSponsors") },
           ]} />
-          <Pair left={{ title: "Best Man", names: names("bestMan") }} right={{ title: "Matron of Honor", names: names("maidOfHonor") }} />
+          <Pair left={{ title: "Best Man", names: names("bestMan") }} right={{ title: honorTitleOf(wedding), names: names("maidOfHonor") }} />
           <Pair left={{ title: "Groomsmen", names: names("groomSquad") }} right={{ title: "Bridesmaid", names: names("brideSquad") }} />
           {chunks(bearers.filter((b) => b.names.length), 3).map((row, i) => <Trio key={`b${i}`} cols={row} />)}
           {g.flowerGirls.length > 0 && <Single col={{ title: "Flower Girls", names: names("flowerGirls") }} />}

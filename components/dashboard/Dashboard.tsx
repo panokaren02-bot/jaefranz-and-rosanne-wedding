@@ -5,7 +5,7 @@ import { Area, Card, Grid, NumberField, ObjectList, PhotoGrid, PhotoPicker, Sect
 import { Icon } from "./icons";
 import Rsvps from "./Rsvps";
 import LayoutEditor from "./LayoutEditor";
-import { customRoleFrom, roleCore, roleSuggestions, statusOf } from "@/lib/entourage";
+import { customRoleFrom, honorTitleOf, roleCore, roleSuggestions, slotOf, statusOf, withHonorTitle } from "@/lib/entourage";
 import { youtubeId } from "@/lib/youtube";
 import { autoHiddenSections } from "@/lib/autoHidden";
 import type { InvitesSource } from "@/lib/content";
@@ -328,6 +328,17 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
               <Card>
                 <Text label="Families (shown under “The Entourage”)" value={c.entourageFamilies ?? ""} placeholder="e.g. Padre – Doce"
                   onChange={(v) => up((d) => { d.entourageFamilies = v; })} hint="The two families’ surnames. Leave empty to hide the line." />
+                <span className="db-label">The bride’s honor attendant</span>
+                <div className="db-seg">
+                  {(["Matron of Honor", "Maid of Honor"] as const).map((t) => (
+                    <button key={t} type="button" className={honorTitleOf(c) === t ? "on" : ""} onClick={() => up((d) => {
+                      d.honorTitle = t;
+                      // saved invite roles follow, so the personal letter asks "Will you be Rosanne’s Maid of Honor?"
+                      d.invites = d.invites.map((i) => (slotOf(i.role, d.customRoles)?.group === "maidOfHonor" ? { ...i, role: withHonorTitle(i.role, d) } : i));
+                    })}>{t}</button>
+                  ))}
+                </div>
+                <p className="db-hint">Matron of Honor if she is married, Maid of Honor if she isn’t. Changes the Entourage heading and her invite question.</p>
               </Card>
               <EntourageEditor w={c} onChange={setInvites} />
             </Section>
