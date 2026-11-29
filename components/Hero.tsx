@@ -80,16 +80,18 @@ export default function Hero() {
         {slides.map((s, i) => (
           <picture key={i} className={`hero-slide ${i === slide ? "on" : ""}`}>
             {s.m && s.d && <source media="(min-width: 760px)" srcSet={s.d} />}
-            <img src={s.m ?? s.d} alt={i === 0 ? `${wedding.bride} and ${wedding.groom}` : ""}
+            <img src={s.m ?? s.d} alt={i === 0 ? `${wedding.groom} and ${wedding.bride}` : ""}
               loading={i < 2 ? "eager" : "lazy"} decoding="async" fetchPriority={i === 0 ? "high" : "auto"} />
           </picture>
         ))}
       </div>
       <div className="shade" />
+      {/* first light: warm glow + slowly turning rays rising from the bottom, where the hero fades into cream */}
+      <div className="hero-sun" aria-hidden />
 
       <div className="hero-inner">
         <p className="hero-eyebrow">We&rsquo;re getting married!</p>
-        <h1>{wedding.bride} <span className="amp">&amp;</span> {wedding.groom}</h1>
+        <h1>{wedding.groom} <span className="amp">&amp;</span> {wedding.bride}</h1>
 
         <p className="hero-date">{weekdayOf(wedding)}, {wedding.dateLabel}</p>
         <p className="hero-meta">
@@ -113,7 +115,10 @@ export default function Hero() {
 
         {rsvpOn && (
           <div className="hero-cta">
-            <a className="hero-btn" href="#rsvp">Kindly RSVP</a>
+            <a className="hero-btn" href="#rsvp">
+              Kindly RSVP
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
           </div>
         )}
       </div>

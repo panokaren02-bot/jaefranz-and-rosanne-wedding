@@ -5,22 +5,22 @@ import type { CustomFont, FontRole, Sizes } from "./theme";
 // ─────────────────────────────────────────────────────────────
 
 export const defaultWedding = {
-  // The site shows the bride first: "Cath & Gener"
-  groom: "Gener",
-  bride: "Cath",
-  groomFull: "Gener", // TODO: full names for the invitation card
-  brideFull: "Cath",
-  monogram: ["C", "G"] as [string, string],
-  monogramImage: "/monogram/monogram-web.png", // transparent PNG, dark shapes (made from monogram.png)
-  hashtag: "#CATHchuredbyGENER",
+  // The site shows the groom first: "Jaefranz & Rosanne"
+  groom: "Jaefranz",
+  bride: "Rosanne",
+  groomFull: "Jaefranz Carcueva",
+  brideFull: "Rosanne Enolpe",
+  monogram: ["R", "J"] as [string, string],
+  monogramImage: "/monogram/monogram-new.png", // transparent PNG, dark shapes
+  hashtag: "#JaefranzAndRosanneWedding",
 
-  // ISO date with Philippine timezone offset (+08:00) — ceremony start
-  dateISO: "2027-01-17T12:30:00+08:00",
-  dateLabel: "January 17, 2027",
+  // ISO date with Dubai timezone offset (+04:00) — ceremony start (Thursday)
+  dateISO: "2027-01-21T15:30:00+04:00",
+  dateLabel: "January 21, 2027",
 
   meta: {
-    title: "Cath & Gener · January 17, 2027",
-    description: "You are cordially invited to celebrate the wedding of Cath & Gener on January 17, 2027 at St. Therese of the Child Jesus Parish, Lipa City.",
+    title: "Rosanne & Jaefranz · January 21, 2027",
+    description: "You are cordially invited to celebrate the wedding of Rosanne & Jaefranz on January 21, 2027 at St. Mary's Catholic Church, Dubai.",
     // link preview shown in Messenger, Viber, WhatsApp, iMessage… (1200×630) — made from public/monogram/LinkPreview.png
     image: "/og/link-preview.jpg",
   },
@@ -31,21 +31,21 @@ export const defaultWedding = {
 
   ceremony: {
     label: "Ceremony",
-    name: "St. Therese of the Child Jesus Parish",
-    address: "Santo Tomas-Lipa Rd, Talisay, Lipa City, 4217 Batangas, Philippines",
-    time: "12:30 PM",
+    name: "St. Mary's Catholic Church, Dubai",
+    address: "247 Oud Metha Rd - Umm Hurair Second - Dubai - United Arab Emirates",
+    time: "3:30 PM",
     image: "ceremony",
-    images: ["/images/details/ceremony.jpg", "/images/details/ceremony2.jpg", "/images/details/ceremony3.png"] as string[],
-    mapUrl: "https://maps.app.goo.gl/YEJnsqiBcKgKbgqx8",
+    images: ["/images/details/newceremony%20(1).webp", "/images/details/newceremony%20(2).webp"] as string[],
+    mapUrl: "https://maps.app.goo.gl/cq6AuvZuszsVUX2F6",
   },
   reception: {
     label: "Reception",
-    name: "RML Garden Resort and Pavilion",
-    address: "Lipa City, Batangas, Philippines",
-    time: "Immediately follows the ceremony",
+    name: "Dubai Marine Beach Resort & Spa",
+    address: "3 21A St - Jumeirah 1 - Jumeirah - Dubai - United Arab Emirates",
+    time: "5:30 PM",
     image: "reception",
-    images: ["/images/details/reception.png", "/images/details/reception2.png", "/images/details/reception3.jpg"] as string[],
-    mapUrl: "https://maps.app.goo.gl/Mps1cFuqhrH9KUAj8",
+    images: ["/images/details/receptions3.webp", "/images/details/reception2.webp", "/images/details/reception.webp"] as string[],
+    mapUrl: "https://maps.app.goo.gl/2qQzbbAkrQ6UNv516",
   },
 
   // Save the Date film (YouTube), shown right after the calendar. Paste any YouTube link in the dashboard.
@@ -58,39 +58,39 @@ export const defaultWedding = {
   },
 
   // Love story timeline (after the video). Each chapter: when, title, text and a photo. Edit in the dashboard.
+  // Placeholder photos for now (portrait or landscape; shown as a 4:5 print, centre-cropped) until the couple picks theirs.
   loveStory: {
     eyebrow: "How it all began",
     title: "Our Love Story",
     intro: "Every love story is beautiful, but ours is our favorite. Here are a few of the chapters that led us to forever.",
     chapters: [
-      { when: "Once upon a time", title: "The Day We Met", image: "/images/portrait/couples%20(17).webp",
+      { when: "Once upon a time", title: "The Day We Met", image: "/images/portrait/couples%20(3).webp",
         text: "It began on an ordinary day that turned out to be anything but. A simple hello, a shared laugh, and a conversation that neither of us wanted to end." },
-      { when: "Not long after", title: "Our First Date", image: "/images/portrait/couples%20(19).webp",
+      { when: "Not long after", title: "Our First Date", image: "/images/portrait/couples%20(1).webp",
         text: "Nervous smiles, good food and hours that felt like minutes. By the end of the night we both knew this was the start of something special." },
-      { when: "Through the years", title: "Growing Together", image: "/images/portrait/couples%20(20).webp",
+      { when: "Through the years", title: "Growing Together", image: "/images/landscape/couples%20(7).webp",
         text: "Adventures and quiet days, challenges and celebrations — through every season we learned that home is wherever we are together." },
-      { when: "One unforgettable day", title: "The Question", image: "/images/portrait/couples%20(25).webp",
+      { when: "One unforgettable day", title: "The Question", image: "/images/landscape/couples%20(4).webp",
         text: "With a full heart and a little trembling, one question was asked — and the answer was the easiest “yes” ever spoken." },
-      { when: "January 17, 2027", title: "Forever Begins", image: "/images/portrait/couples%20(27).webp",
+      { when: "January 21, 2027", title: "Forever Begins", image: "/images/landscape/couples%20(10).webp",
         text: "Now we begin our greatest chapter yet, and we would love for you to be there as we say “I do.”" },
     ] as StoryChapter[],
   },
 
   // Order of the day (edit times in the dashboard)
   schedule: [
-    { time: "12:30 PM", label: "Wedding Ceremony", note: "Parish of St. Therese of the Child Jesus" },
-    { time: "2:00 PM", label: "Photo Session" },
-    { time: "3:00 PM", label: "Cocktail Hour", note: "RML Garden Resort and Pavilion" },
-    { time: "5:30 PM", label: "Dinner Reception" },
-    { time: "7:00 PM", label: "End of Program" },
+    { time: "1:30 PM", label: "Entourage & Guest Arrival", note: "St. Mary's Catholic Church, Dubai" },
+    { time: "3:30 PM", label: "Wedding Ceremony", note: "St. Mary's Catholic Church, Dubai" },
+    { time: "5:30 PM", label: "Reception", note: "Dubai Marine Beach Resort & Spa" },
   ] as { time: string; label: string; note?: string }[],
 
   // Color motif
   motif: [
-    { name: "Olive Green", hex: "#9DA261" },
-    { name: "Blush Pink", hex: "#E7B0AA" },
-    { name: "Dusty Rose", hex: "#C37A80" },
-    { name: "Wine", hex: "#5A1D2A" },
+    { name: "Champagne", hex: "#D5B293" },
+    { name: "Muted Rose", hex: "#C88387" },
+    { name: "Maroon", hex: "#651F2A" },
+    { name: "Navy", hex: "#1E2A44" },
+    { name: "Butter", hex: "#F6D99F" },
   ],
 
   dressCode: {
@@ -107,7 +107,7 @@ export const defaultWedding = {
         title: "Guests",
         gentlemen: "Semi formal / formal attire in our color shades",
         ladies: "Semi formal / formal attire in our color shades",
-        colors: ["#9DA261", "#E7B0AA", "#C37A80", "#5A1D2A"],
+        colors: ["#D5B293", "#C88387", "#651F2A", "#1E2A44", "#F6D99F"],
         note: "Please do not wear white.",
       },
     ],
@@ -139,7 +139,7 @@ export const defaultWedding = {
   // label = heading on the site, ask = the "Will you be …?" text. e.g. { label: "Candle Sponsors", ask: "our candle sponsor" }
   customRoles: [] as CustomRole[],
   // the line under "The Entourage" heading: the two families' surnames
-  entourageFamilies: "Padre – Doce",
+  entourageFamilies: "Carcueva – Enolpe",
   // No names in the code: every invite (and so the whole Entourage) comes from the "Invites" tab
   // of the Google Sheet, loaded through the Apps Script web app (see lib/content.ts).
   invites: [] as Invite[],
@@ -148,7 +148,7 @@ export const defaultWedding = {
     "We invite you to join us as we receive the blessing of God on our marriage and share the joy of this beautiful beginning of our life together.",
 
   rsvp: {
-    deadline: "December 17, 2026", // TODO: confirm RSVP deadline with the couple
+    deadline: "January 01, 2027",
     // "A note on guests"
     message:
       "We can’t wait to celebrate with you! Please note that we are unable to extend invitations beyond those listed due to limited seating. Thank you for understanding!",
@@ -173,9 +173,11 @@ export const defaultWedding = {
   reminders: {
     title: "Gentle Reminders",
     intro: "A few thoughtful notes to help everyone enjoy our celebration.",
+    // five prints fanned in a row; the middle one sits in front
     photos: [
-      "/images/portrait/couples%20(5).webp", "/images/portrait/couples%20(7).webp",
-      "/images/portrait/couples%20(9).webp", "/images/portrait/couples%20(12).webp",
+      "/images/landscape/couples%20(15).webp", "/images/landscape/couples%20(1).webp",
+      "/images/portrait/couples%20(7).webp",
+      "/images/landscape/couples%20(12).webp", "/images/landscape/couples%20(2).webp",
     ] as string[],
     items: [
       { title: "Arrival", text: "Please arrive at least 30 minutes early so you can find your seat and settle in before the ceremony begins. Thank you for being on time." },
@@ -270,7 +272,7 @@ export const defaultWedding = {
     todayText: "Today is the day",
     // handwritten captions on the 12 collage prints (only the polaroids — 1, 3, 5, 7, 8, 10, 12 — show one)
     captions: ["first chapter", "", "you & me", "", "forever", "", "us, always", "", "", "♡", "", "2027"] as string[],
-    bouquet: "/decoration/orchid-calla.webp", // transparent image over an envelope corner; "" = none (see BOUQUETS in lib/opening.ts)
+    bouquet: "/decoration/sunflower-peach.webp", // transparent image over an envelope corner; "" = none (see BOUQUETS in lib/opening.ts)
     bouquetSide: "left" as "left" | "right",
     dust: true, // floating golden specks
     colors: {} as Record<string, string>, // envelope / liner / seal colours, see lib/opening.ts ({} = original)
@@ -288,17 +290,17 @@ export const defaultWedding = {
       entourage: { m: "/images/entourage-m.webp", d: "/images/entourage-d.webp" },
       rsvp: { m: "/images/rsvp-m.webp", d: "/images/rsvp-d.webp" },
       thanks: { m: "/images/thanks-m.webp", d: "/images/thanks-d.webp" },
-      card: { d: "/images/landscape/couples%20(24).webp" },
+      card: { d: "/images/landscape/couples%20(5).webp" },
       // photos fanned out of the envelope, either side of the card (opening screen)
-      envLeft: { m: "/images/portrait/couples%20(20).webp" },
-      envRight: { m: "/images/portrait/couples%20(22).webp" },
-      envCenter: { m: "/images/portrait/couples%20(21).webp" },
+      envLeft: { m: "/images/portrait/couples%20(6).webp" },
+      envRight: { m: "/images/portrait/couples%20(8).webp" },
+      envCenter: { m: "/images/portrait/couples%20(10).webp" },
     } as Record<PhotoSlotKey, PhotoSlot>,
     // Save the Date top photo on phones: crossfades through these portrait photos (empty = use the slot above)
     savedateSlides: [
-      "/images/portrait/couples%20(15).webp",
-      "/images/portrait/couples%20(14).webp",
-      "/images/portrait/couples%20(30).webp",
+      "/images/portrait/couples%20(5).webp",
+      "/images/portrait/couples%20(7).webp",
+      "/images/portrait/couples%20(4).webp",
     ] as string[],
     gallery: [
       "/images/g1-m.webp", "/images/g2-d.webp", "/images/g3-m.webp", "/images/g4-d.webp",
@@ -307,12 +309,13 @@ export const defaultWedding = {
     ] as string[],
     // hero background slideshow (crossfades in a loop); phone = portrait, computer = landscape.
     // Photos used in Save the Date are skipped automatically (components/Hero.tsx).
+    // golden-hour dunes first (they carry the sunrise palette), then the wedding-day walks by the water
     heroSlides: [
-      { m: "/images/portrait/couples%20(11).webp", d: "/images/hero-d.webp" },
-      { m: "/images/g1-m.webp", d: "/images/g2-d.webp" },
-      { m: "/images/g3-m.webp", d: "/images/g4-d.webp" },
-      { m: "/images/portrait/couples%20(16).webp", d: "/images/g6-d.webp" },
-      { m: "/images/g7-m.webp", d: "/images/g8-d.webp" },
+      { m: "/images/portrait/couples%20(10).webp", d: "/images/landscape/couples%20(5).webp" },
+      { m: "/images/portrait/couples%20(2).webp", d: "/images/landscape/couples%20(3).webp" },
+      { m: "/images/portrait/couples%20(6).webp", d: "/images/landscape/couples%20(6).webp" },
+      { m: "/images/portrait/couples%20(9).webp", d: "/images/landscape/couples%20(8).webp" },
+      { m: "/images/portrait/couples%20(8).webp", d: "/images/landscape/couples%20(9).webp" },
     ] as { m?: string; d?: string }[],
     // opening-screen collage: exactly 12 prints (positions are fixed in CSS .c1 … .c12)
     collage: Array.from({ length: 12 }, (_, i) => `/images/c${i + 1}.webp`) as string[],

@@ -52,7 +52,9 @@ export default function LoveStory() {
 
         <ol ref={line} className="story-line">
           {chapters.map((c, i) => (
-            <li key={i} className={`story-item ${photoSide(c, i) === "right" ? "flip" : ""} `}>
+            <li key={i} className={`story-item ${photoSide(c, i) === "right" ? "flip" : ""} ${c.image ? "" : "no-photo"}`}>
+              {/* chapter number on the thread that runs through the timeline */}
+              <span className="story-node" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
               {c.image && (
                 <figure className="story-photo">
                   <span className="story-shot">
@@ -72,6 +74,10 @@ export default function LoveStory() {
             </li>
           ))}
         </ol>
+        {/* the thread ends in a small heart: the story continues */}
+        <div className="story-end" aria-hidden>
+          <svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z" /></svg>
+        </div>
       </div>
     </section>
   );

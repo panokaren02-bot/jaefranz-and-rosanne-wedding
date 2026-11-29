@@ -34,7 +34,8 @@ export default function Gallery() {
         {wedding.hashtag && (
           <div className="gal-tag reveal">
             <p className="gal-tag-hint">Help us capture! Please share your photos and videos with us using our official hashtag</p>
-            <p className="gal-tag-name">
+            {/* sized from its length (--n) so any hashtag fits on one line on a phone, copy button included */}
+            <p className="gal-tag-name" style={{ "--n": wedding.hashtag.length } as React.CSSProperties}>
               {wedding.hashtag}
               <button type="button" className="gal-tag-copy" aria-label="Copy hashtag" title="Copy hashtag"
                 onClick={async () => (await copyText(wedding.hashtag)) && toast.show("Hashtag copied")}>

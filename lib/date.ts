@@ -9,19 +9,19 @@ export function weddingParts(w: Wedding) {
 }
 
 export const weekdayOf = (w: Wedding) =>
-  new Date(w.dateISO).toLocaleDateString("en-US", { weekday: "long", timeZone: "Asia/Manila" });
+  new Date(w.dateISO).toLocaleDateString("en-US", { weekday: "long", timeZone: "Asia/Dubai" });
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const utcStamp = (d: Date) =>
   `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
 
 function eventRange(w: Wedding) {
-  const start = new Date(weddingDate(w).getTime() - 30 * 60 * 1000); // call time: 30 min before ceremony
+  const start = new Date(weddingDate(w).getTime() - 2 * 60 * 60 * 1000); // guest arrival: 1:30 PM, 2 h before the 3:30 PM ceremony
   const end = new Date(weddingDate(w).getTime() + 8 * 60 * 60 * 1000);
   return { start, end };
 }
 
-const eventTitle = (w: Wedding) => `${w.bride} & ${w.groom}'s Wedding`;
+const eventTitle = (w: Wedding) => `${w.groom} & ${w.bride}'s Wedding`;
 const eventDetails = (w: Wedding) =>
   `Ceremony: ${w.ceremony.name}, ${w.ceremony.address} (${w.ceremony.time})\nReception: ${w.reception.name}${w.reception.address ? ", " + w.reception.address : ""} (${w.reception.time})`;
 

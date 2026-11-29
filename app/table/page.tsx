@@ -9,11 +9,11 @@ import "./table.css";
 export async function generateMetadata(): Promise<Metadata> {
   const w = await getContent();
   return {
-    title: `Find your table · ${w.bride} & ${w.groom}`,
-    description: `Welcome to the reception of ${w.bride} & ${w.groom}! Type your name to find your table.`,
+    title: `Find your table · ${w.groom} & ${w.bride}`,
+    description: `Welcome to the reception of ${w.groom} & ${w.bride}! Type your name to find your table.`,
     robots: { index: false, follow: false },
     alternates: { canonical: "/table" },
-    openGraph: { title: `Find your table · ${w.bride} & ${w.groom}`, url: "/table" },
+    openGraph: { title: `Find your table · ${w.groom} & ${w.bride}`, url: "/table" },
   };
 }
 

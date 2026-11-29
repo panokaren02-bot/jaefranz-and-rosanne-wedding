@@ -6,6 +6,8 @@ import { useHiddenSections, useWedding } from "./WeddingProvider";
 import Monogram from "./Monogram";
 import IntroScene, { type Stage } from "./IntroScene";
 import { menuSections } from "@/lib/sections";
+import { youtubeId } from "@/lib/youtube";
+import YouTubeMusic, { type MusicEl } from "./YouTubeMusic";
 
 
 export default function Opening() {
@@ -20,7 +22,9 @@ export default function Opening() {
   const [menu, setMenu] = useState(false);
   const [, setPlaying] = useState(false);
   const [guest, setGuest] = useState<string>();
-  const audio = useRef<HTMLAudioElement>(null);
+  // the background song: an <audio> element for an MP3, or a hidden YouTube player for a YouTube link (same controls)
+  const audio = useRef<MusicEl | null>(null);
+  const ytMusic = youtubeId(wedding.music);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -31,6 +35,9 @@ export default function Opening() {
       const id = decodeURIComponent(window.location.hash.slice(1));
       if (id) setTimeout(() => document.getElementById(id)?.scrollIntoView(), 80); // after the page unlocks
     }
+    // the guest tapped the seal before the page's JavaScript was ready (see the early-env-tap script in app/layout.tsx)
+    const w = window as Window & { __envTap?: number };
+    if (w.__envTap) { w.__envTap = 0; if (!q.has("view")) open(); }
   }, []);
 
   useEffect(() => {
@@ -55,7 +62,7 @@ export default function Opening() {
   // the song fades out, then fades back in where it left off (only if it was playing before the hold)
   useEffect(() => {
     let held = false, wasPlaying = false, fade: ReturnType<typeof setInterval> | undefined;
-    const ramp = (a: HTMLAudioElement, to: number, done?: () => void) => {
+    const ramp = (a: MusicEl, to: number, done?: () => void) => {
       clearInterval(fade);
       fade = setInterval(() => {
         const v = a.volume + (to > a.volume ? 0.05 : -0.05);
@@ -161,7 +168,7 @@ export default function Opening() {
           </div>
         </div>
         <div className="menu-panel">
-          <p className="menu-eyebrow">The Wedding of {wedding.bride} &amp; {wedding.groom}</p>
+          <p className="menu-eyebrow">The Wedding of {wedding.groom} &amp; {wedding.bride}</p>
           <ol>
             {sections.map(([label, id], i) => (
               <li key={id} style={{ transitionDelay: menu ? `${0.15 + i * 0.05}s` : "0s" }}>
@@ -183,7 +190,9 @@ export default function Opening() {
       {wedding.music && (
         <>
           {/* no on-screen control: the song plays and loops in the background */}
-          <audio ref={audio} src={wedding.music} loop preload="metadata" playsInline onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)} />
+          {ytMusic
+            ? <YouTubeMusic id={ytMusic} playerRef={audio} onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)} />
+            : <audio ref={(el) => { audio.current = el; }} src={wedding.music} loop preload="metadata" playsInline onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)} />}
         </>
       )}
     </>

@@ -24,7 +24,7 @@ function qrPng(value: string, scale = 16) {
   c.width = c.height = size;
   const ctx = c.getContext("2d")!;
   ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, size, size);
-  ctx.fillStyle = "#511d29";
+  ctx.fillStyle = "#a24b3b";
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) ctx.fillRect((k + pad) * scale, (r + pad) * scale, scale, scale);
   return c.toDataURL("image/png");
 }
@@ -64,7 +64,7 @@ export default function SnapShare() {
     setTouch(navigator.maxTouchPoints > 0);
   }, []);
 
-  const couple = `${wedding.bride} & ${wedding.groom}`;
+  const couple = `${wedding.groom} & ${wedding.bride}`;
   const text = `You're invited to the wedding of ${couple}! ${wedding.hashtag ?? ""}`.trim();
   const links = useMemo(() => {
     if (!url) return [];
@@ -89,7 +89,7 @@ export default function SnapShare() {
   const saveQr = () => {
     const a = document.createElement("a");
     a.href = qrPng(url);
-    a.download = `${wedding.bride}-${wedding.groom}-invitation-QR.png`.replace(/\s+/g, "-");
+    a.download = `${wedding.groom}-${wedding.bride}-invitation-QR.png`.replace(/\s+/g, "-");
     a.click();
   };
 

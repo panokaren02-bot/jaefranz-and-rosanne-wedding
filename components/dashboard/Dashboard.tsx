@@ -15,6 +15,7 @@ import StoryEditor from "./StoryEditor";
 import ThemeEditor from "./ThemeEditor";
 import OpeningEditor, { SlotEditor } from "./OpeningEditor";
 import SnapEditor from "./SnapEditor";
+import MusicSource from "./MusicSource";
 
 const NAV = [
   ["couple", "Couple & Date"], ["opening", "Opening"], ["layout", "Page Layout"], ["style", "Fonts & Colors"], ["venues", "Ceremony & Reception"], ["photos", "Photos & Video"], ["snap", "Snap & Share"], ["story", "Love Story"], ["dress", "Dress Code"],
@@ -24,11 +25,11 @@ const NAV = [
 const SHORT: Partial<Record<Tab, string>> = { photos: "Photos", snap: "Snap", layout: "Layout", style: "Style", venues: "Venues", invites: "Invites", rsvp: "Reminders", responses: "Responses" };
 type Tab = (typeof NAV)[number][0];
 
-// "2027-05-14T13:30:00+08:00" <-> "2027-05-14T13:30" for <input type="datetime-local">
+// "2027-01-21T15:30:00+04:00" <-> "2027-01-21T15:30" for <input type="datetime-local"> (Dubai time)
 const toLocal = (iso: string) => iso.slice(0, 16);
-const fromLocal = (v: string) => `${v}:00+08:00`;
+const fromLocal = (v: string) => `${v}:00+04:00`;
 const labelFor = (v: string) =>
-  new Date(`${v}:00+08:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "Asia/Manila" });
+  new Date(`${v}:00+04:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "Asia/Dubai" });
 
 export default function Dashboard({ initial, connected, invitesSource, sheetUrl, driveUrl }: { initial: Wedding; connected: boolean; invitesSource?: InvitesSource; sheetUrl?: string; driveUrl?: string }) {
   const [c, setC] = useState<Wedding>(initial);
@@ -175,7 +176,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
               </Card>
               <Card title="Date">
                 <Grid>
-                  <Text label="Ceremony date & time (Philippine time)" type="datetime-local" value={toLocal(c.dateISO)}
+                  <Text label="Ceremony date & time (Dubai time)" type="datetime-local" value={toLocal(c.dateISO)}
                     onChange={(v) => v && up((d) => { d.dateISO = fromLocal(v); d.dateLabel = labelFor(v); })} hint="Drives the countdown, calendar and add-to-calendar buttons." />
                   <Text label="Date as written" value={c.dateLabel} onChange={(v) => up((d) => { d.dateLabel = v; })} hint="Filled in automatically when you change the date." />
                 </Grid>
@@ -183,7 +184,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
               <Card title="Monogram">
                 <Grid>
                   <PhotoPicker label="Monogram image" value={c.monogramImage} enabled={connected} keepPng maxEdge={1200} library={false}
-                    onChange={(v) => up((d) => { d.monogramImage = v || "/monogram/monogram-web.png"; })}
+                    onChange={(v) => up((d) => { d.monogramImage = v || "/monogram/monogram-new.png"; })}
                     hint="Transparent PNG with dark shapes. The site recolours it automatically." />
                   <div>
                     <Grid>
@@ -425,8 +426,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
           {tab === "music" && (
             <Section id="music" title="Music" desc="Plays after the guest opens the envelope, with a play/pause button.">
               <Card>
-                <PhotoPicker label="Song (MP3 or M4A, up to 4 MB)" audio accept="audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a" value={c.music} enabled={connected}
-                  onChange={(v) => up((d) => { d.music = v; })} hint="TikTok/YouTube links can't be played on the site — download the song as an MP3 first." />
+                <MusicSource value={c.music ?? ""} enabled={connected} onChange={(v) => up((d) => { d.music = v; })} />
                 {c.music !== defaultWedding.music && (
                   <div className="db-music-default">
                     <p className="db-hint">The site also comes with <b>Walong Bilyon (Wedding Version)</b>, which is too large to upload here.</p>

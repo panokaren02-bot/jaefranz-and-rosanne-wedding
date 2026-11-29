@@ -15,7 +15,7 @@ export function shareMeta(w: Wedding, to?: string | null): Metadata {
   // the old template default counts as "not chosen", so an earlier dashboard save still gets the new preview
   const chosen = w.meta.image && w.meta.image !== LEGACY_IMAGE ? w.meta.image : "";
   const img = chosen || defaultWedding.meta.image || w.photos.slots.hero.d || w.photos.slots.hero.m;
-  const couple = `${w.bride} & ${w.groom}`;
+  const couple = `${w.groom} & ${w.bride}`;
   const invite = findInvite(w, to ?? null);
   const nick = invite ? invite.nickname.trim() || invite.name.trim().split(/\s+/)[0] : "";
 

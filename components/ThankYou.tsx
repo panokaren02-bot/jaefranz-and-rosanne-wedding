@@ -19,7 +19,7 @@ export default function ThankYou() {
         <p className="thanks-body reveal d2">{wedding.thanks.body}</p>
         <div className="thanks-sign reveal d3">
           <span className="thanks-with">With all our love,</span>
-          <span className="thanks-names">{wedding.bride} &amp; {wedding.groom}</span>
+          <span className="thanks-names">{wedding.groom} &amp; {wedding.bride}</span>
           <span className="thanks-seal"><Monogram /></span>
         </div>
       </div>

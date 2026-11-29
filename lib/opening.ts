@@ -2,24 +2,24 @@
 // is drawn from the palette built here; light and dark tones are derived from the chosen colours.
 
 export const OPENING_COLORS: { key: string; label: string; hint: string; def: string }[] = [
-  { key: "envelope", label: "Envelope", hint: "The paper of the envelope and its flap", def: "#97a45b" },
-  { key: "stripe1", label: "Liner stripe 1", hint: "Dark stripe inside the envelope", def: "#651527" },
-  { key: "stripe2", label: "Liner stripe 2", hint: "Light stripe inside the envelope", def: "#c25a6b" },
-  { key: "petal", label: "Liner flowers", hint: "Peonies and leaves printed on the liner", def: "#f2aaa7" },
-  { key: "ink", label: "Flower outlines", hint: "Line drawing of the liner flowers", def: "#8a2a3b" },
-  { key: "seal", label: "Wax seal", hint: "The seal that cracks open", def: "#6f1f28" },
+  { key: "envelope", label: "Envelope", hint: "The paper of the envelope and its flap", def: "#f2c79a" },
+  { key: "stripe1", label: "Liner sky (top)", hint: "Top of the sunrise sky inside the envelope", def: "#c96c42" },
+  { key: "stripe2", label: "Liner sky (middle)", hint: "Middle of the sunrise sky, above the sun", def: "#f0a26a" },
+  { key: "petal", label: "Liner sun & flowers", hint: "The sun, dunes, peonies and leaves on the liner", def: "#fbd0b4" },
+  { key: "ink", label: "Liner outlines", hint: "Line drawing of the sun rings, dunes and flowers", def: "#c9643f" },
+  { key: "seal", label: "Wax seal", hint: "The seal that cracks open", def: "#a24b3b" },
 ];
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
 // Bouquets included with the site (public/decoration). Tall ones hang down the envelope's side automatically.
 export const BOUQUETS: [src: string, name: string, tall: boolean][] = [
-  ["/decoration/orchid-calla.webp", "Orchids & calla lilies", true],
-  ["/decoration/peony-bouquet.webp", "Burgundy peonies", false],
+  ["/decoration/sunflower-peach.webp", "Sunflower & peach roses", false],
 ];
-/** The envelope's bouquet. "/decoration/peony-corner.webp" was the old default that earlier dashboard saves stored without
- *  anyone choosing it, so it now means "the default" (the orchids); the peonies are chosen as /decoration/peony-bouquet.webp. */
-export const bouquetSrc = (v: string | undefined, def: string) => (v === "/decoration/peony-corner.webp" ? def : v ?? def);
+/** Bouquets that were removed from /public/decoration (and the old default that early dashboard saves stored without
+ *  anyone choosing it): a saved one of these means "the default", so the envelope never shows a missing image. */
+const RETIRED = new Set(["/decoration/peony-corner.webp", "/decoration/orchid-calla.webp", "/decoration/peony-bouquet.webp"]);
+export const bouquetSrc = (v: string | undefined, def: string) => (v === undefined || RETIRED.has(v) ? def : v);
 
 /** Blend a #rrggbb colour toward white (t > 0) or black (t < 0). */
 export function tint(hex: string, t: number): string {
@@ -38,27 +38,27 @@ const scale = (hex: string, f: number) => {
 
 export type OpeningPalette = ReturnType<typeof openingPalette>;
 
-/** Colours for the envelope artwork. Unchanged colours keep the original hand-picked tones exactly. */
+/** Colours for the envelope artwork; light and dark tones are derived from the chosen (or default) colours. */
 export function openingPalette(colors: Record<string, string> | undefined) {
   const set = (k: string) => { const v = colors?.[k]; return v && HEX.test(v) ? v.toLowerCase() : null; };
   const def = (k: string) => OPENING_COLORS.find((c) => c.key === k)!.def;
-  const env = set("envelope"), petal = set("petal"), seal = set("seal");
+  const env = set("envelope") ?? def("envelope"), petal = set("petal") ?? def("petal"), seal = set("seal") ?? def("seal");
   return {
-    env: env ?? def("envelope"),
-    envLight: env ? tint(env, 0.05) : "#9eab62",
-    envLighter: env ? tint(env, 0.08) : "#a2ae66",
-    envShade: env ? tint(env, -0.07) : "#8c994f",
-    envDeep: env ? tint(env, -0.11) : "#879449",
-    edge: env ? tint(env, 0.45) : "#cfd99c",
+    env,
+    envLight: tint(env, 0.05),
+    envLighter: tint(env, 0.08),
+    envShade: tint(env, -0.07),
+    envDeep: tint(env, -0.11),
+    edge: tint(env, 0.45),
     stripe1: set("stripe1") ?? def("stripe1"),
     stripe2: set("stripe2") ?? def("stripe2"),
-    petal: petal ?? def("petal"),
-    petalLight: petal ? tint(petal, 0.2) : "#f7bdb9",
+    petal,
+    petalLight: tint(petal, 0.2),
     ink: set("ink") ?? def("ink"),
-    waxHi: seal ? scale(seal, 1.48) : "#a5413f",
-    wax: seal ?? def("seal"),
-    waxDark: seal ? scale(seal, 0.52) : "#3a0c13",
-    waxIn1: seal ? scale(seal, 0.74) : "#521620",
-    waxIn2: seal ? scale(seal, 1.05) : "#74242d",
+    waxHi: scale(seal, 1.48),
+    wax: seal,
+    waxDark: scale(seal, 0.52),
+    waxIn1: scale(seal, 0.74),
+    waxIn2: scale(seal, 1.05),
   };
 }

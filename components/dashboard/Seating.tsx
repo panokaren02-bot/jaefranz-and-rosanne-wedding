@@ -54,15 +54,15 @@ export default function Seating({ rows, tables, origin, couple }: { rows: SeatRo
     g.strokeStyle = "#b39670"; g.lineWidth = 3; g.strokeRect(40, 40, W - 80, H - 80); g.lineWidth = 1.5; g.strokeRect(58, 58, W - 116, H - 116);
     g.textAlign = "center"; g.fillStyle = "#b39670"; g.font = `500 30px ${body}`;
     g.fillText("W E L C O M E", W / 2, 210);
-    g.fillStyle = "#511d29"; g.font = `italic 400 110px ${display}`; g.fillText("Find your table", W / 2, 350);
-    g.fillStyle = "#4a4242"; g.font = `400 40px ${body}`; g.fillText("Scan with your phone camera and type your name", W / 2, 440);
+    g.fillStyle = "#a24b3b"; g.font = `italic 400 110px ${display}`; g.fillText("Find your table", W / 2, 350);
+    g.fillStyle = "#5d5873"; g.font = `400 40px ${body}`; g.fillText("Scan with your phone camera and type your name", W / 2, 440);
     const m = Math.floor(720 / (size + 4)), q = m * (size + 4), x = Math.round((W - q) / 2), y = 520; // whole-pixel modules: no seams
     g.fillStyle = "#fff"; g.fillRect(x, y, q, q);
-    g.fillStyle = "#511d29";
+    g.fillStyle = "#a24b3b";
     const qr = qrcode(0, "M"); qr.addData(url); qr.make();
     for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (qr.isDark(r, c)) g.fillRect(x + (c + 2) * m, y + (r + 2) * m, m, m);
     g.fillStyle = "#8a7a6c"; g.font = `400 34px ${body}`; g.fillText(url.replace(/^https?:\/\//, ""), W / 2, y + q + 80);
-    g.fillStyle = "#511d29"; g.font = `italic 400 70px ${display}`; g.fillText(couple, W / 2, H - 170);
+    g.fillStyle = "#a24b3b"; g.font = `italic 400 70px ${display}`; g.fillText(couple, W / 2, H - 170);
     const a = Object.assign(document.createElement("a"), { href: cv.toDataURL("image/png"), download: "find-your-table-qr.png" });
     a.click();
   };
@@ -71,7 +71,7 @@ export default function Seating({ rows, tables, origin, couple }: { rows: SeatRo
     <div className="db-seating">
       <div className="db-card db-seat-qr">
         <svg ref={svg} viewBox={`-2 -2 ${size + 4} ${size + 4}`} role="img" aria-label="QR code for the Find your table page" shapeRendering="crispEdges">
-          <rect x="-2" y="-2" width={size + 4} height={size + 4} fill="#fff" /><path d={d} fill="#511d29" />
+          <rect x="-2" y="-2" width={size + 4} height={size + 4} fill="#fff" /><path d={d} fill="#a24b3b" />
         </svg>
         <div>
           <h3>Door QR code</h3>

@@ -59,7 +59,7 @@ export default function LetterMessage({ invite, nick, declined = false, onClose,
           <div className="rm-done">
             <div className="rm-seal"><Monogram /></div>
             <h3 className="rm-title">Thank you, {nick}!</h3>
-            <p className="rm-lead">{wedding.bride} &amp; {wedding.groom} will treasure your message.{wallOn ? " It’s now on our wishes wall." : ""}</p>
+            <p className="rm-lead">{wedding.groom} &amp; {wedding.bride} will treasure your message.{wallOn ? " It’s now on our wishes wall." : ""}</p>
             {wallOn && <button className="rm-link" onClick={seeWall}>See it on the wishes wall →</button>}
             <button className="rm-submit" onClick={onClose}>Close</button>
           </div>
@@ -67,7 +67,7 @@ export default function LetterMessage({ invite, nick, declined = false, onClose,
           <form onSubmit={send} noValidate>
             <header className="rm-head">
               <Monogram />
-              <h3 id="lm-title" className="rm-title">A note for {wedding.bride} &amp; {wedding.groom}?</h3>
+              <h3 id="lm-title" className="rm-title">A note for {wedding.groom} &amp; {wedding.bride}?</h3>
               <p className="rm-eyebrow">{declined ? "Always part of our story" : "You’re on our guest list"}</p>
             </header>
             <div className="rm-body">
@@ -79,7 +79,7 @@ export default function LetterMessage({ invite, nick, declined = false, onClose,
               <label className="rm-field">
                 <span className="rm-label">Your message</span>
                 <textarea ref={box} value={msg} onChange={(e) => setMsg(e.target.value.slice(0, MAX_MSG))} rows={4}
-                  placeholder={`Congratulations, ${wedding.bride} & ${wedding.groom}! …`} />
+                  placeholder={`Congratulations, ${wedding.groom} & ${wedding.bride}! …`} />
                 <small className="rm-hint rm-count"><span>{wallOn ? "Shared on our wishes wall" : "Sent to the couple"}</span><span>{msg.length}/{MAX_MSG}</span></small>
               </label>
               {err && <p className="rm-err" role="alert">{err}</p>}

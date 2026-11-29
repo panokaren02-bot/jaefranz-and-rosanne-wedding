@@ -172,7 +172,7 @@ export default function IntroScene({ stage, onOpen, onView }: { stage: Stage; gu
       <div className="intro-content">
         <header className="intro-head">
           {o.eyebrow && <p className="intro-eyebrow">{o.eyebrow}</p>}
-          <h1 className="intro-names">{wedding.bride} <span className="amp">&amp;</span> {wedding.groom}</h1>
+          <h1 className="intro-names">{wedding.groom} <span className="amp">&amp;</span> {wedding.bride}</h1>
           <p className="intro-date">{weekday} <i /> {wedding.dateLabel}</p>
         </header>
 
@@ -191,7 +191,7 @@ export default function IntroScene({ stage, onOpen, onView }: { stage: Stage; gu
               <span className="card-body">
                 {o.invited && <span className="card-invited">{o.invited}</span>}
                 {o.to && <span className="card-to">{o.to}</span>}
-                <span className="card-names">{wedding.bride} <i>&amp;</i> {wedding.groom}</span>
+                <span className="card-names">{wedding.groom} <i>&amp;</i> {wedding.bride}</span>
                 <span className="card-when">
                   <span>{weekday.slice(0, 3)}</span>
                   <b>{Number(wedding.dateISO.slice(8, 10))}</b>
@@ -275,7 +275,7 @@ export default function IntroScene({ stage, onOpen, onView }: { stage: Stage; gu
   );
 }
 
-/* thin olive flourish for the card: a centred diamond with leaves and fading rules (`sprig`: a small leafy branch) */
+/* thin flourish for the card: a centred diamond with leaves and fading rules (`sprig`: a small leafy branch) */
 function Flourish({ sprig }: { sprig?: boolean }) {
   if (sprig) return (
     <svg viewBox="0 0 80 26" fill="none" stroke="currentColor" strokeWidth=".8" strokeLinecap="round">
@@ -297,9 +297,9 @@ function Flourish({ sprig }: { sprig?: boolean }) {
 }
 
 /* ───────── envelope artwork (SVG) ───────── */
-// Matte envelope, striped liner with line-drawn peonies, wax seal. Colours come from the dashboard (lib/opening.ts).
+// Matte envelope, sunrise liner with line-drawn peonies, wax seal. Colours come from the dashboard (lib/opening.ts).
 
-const SHADOW = "#252b0a";
+const SHADOW = "#3a1c12"; // warm umber, so shadows never read olive
 type P = { p: OpeningPalette };
 
 // matte paper: fine tooth + soft mottling, multiplied over the flat colour
@@ -308,12 +308,12 @@ function PaperDefs({ id }: { id: string }) {
     <>
       <filter id={`grain-${id}`} x="0" y="0" width="100%" height="100%">
         <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="4" result="n" />
-        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.12  0 0 0 0 0.14  0 0 0 0 0.04  0 0 0 0.11 0" />
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.16  0 0 0 0 0.09  0 0 0 0 0.05  0 0 0 0.11 0" />
         <feComposite in2="SourceGraphic" operator="in" />
       </filter>
       <filter id={`mottle-${id}`} x="0" y="0" width="100%" height="100%">
         <feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="3" seed="11" result="m" />
-        <feColorMatrix in="m" type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.24  0 0 0 0 0.06  0 0 0 0.09 -0.02" />
+        <feColorMatrix in="m" type="matrix" values="0 0 0 0 0.26  0 0 0 0 0.15  0 0 0 0 0.08  0 0 0 0.09 -0.02" />
         <feComposite in2="SourceGraphic" operator="in" />
       </filter>
       {/* paper tooth lit from the top-left: tiny highlights and pits */}
@@ -406,7 +406,7 @@ function FlapInner({ p }: P) {
     <svg className="env-svg flap-svg" viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden>
       <defs><LinerPattern id="flapin" p={p} /></defs>
       <path d={d} fill={p.env} />
-      {/* liner sits inside an olive border, like a lined envelope */}
+      {/* liner sits inside a paper border, like a lined envelope */}
       <path d={d} fill="url(#liner-flapin)" transform="translate(300 240) scale(.9) translate(-300 -240)" />
     </svg>
   );
@@ -434,7 +434,7 @@ function Leaf({ x, y, a, s = 1, p }: P & { x: number; y: number; a: number; s?: 
   );
 }
 
-// line-drawn peony: blush petals, wine outlines (after the reference liner)
+// line-drawn peony: peach petals, coral outlines
 function Peony({ x, y, s = 1, rot = 0, p }: P & { x: number; y: number; s?: number; rot?: number }) {
   const line = { stroke: p.ink, strokeWidth: 1.1 / s, strokeLinejoin: "round" as const };
   const rings: [number, number, string][] = [[64, 12, p.petal], [54, 11, p.petalLight], [44, 10, p.petal], [34, 9, p.petalLight], [24, 8, p.petal], [14, 6, p.petalLight]];
@@ -450,29 +450,59 @@ function Peony({ x, y, s = 1, rot = 0, p }: P & { x: number; y: number; s?: numb
   );
 }
 
+// sunrise liner: dawn sky (stripe1 → stripe2 → petal), fine sun rays and a rising sun with drawn halo rings,
+// sketched clouds and stars, and small line-drawn peonies tucked into the lower corners. Colours: lib/opening.ts.
+const SUN = { x: 300, y: 372 };
+const rays = Array.from({ length: 30 }, (_, i) => {
+  const a = Math.PI + (i / 30) * Math.PI, b = a + Math.PI / 60, r = 640;
+  const pt = (t: number) => `${(SUN.x + Math.cos(t) * r).toFixed(1)} ${(SUN.y + Math.sin(t) * r).toFixed(1)}`;
+  return `M${SUN.x} ${SUN.y} L${pt(a)} L${pt(b)} Z`;
+}).join(" ");
+const stars: [number, number, number][] = [[72, 46, 1], [168, 92, 0.7], [236, 34, 0.8], [384, 58, 0.75], [470, 30, 1], [536, 98, 0.7], [118, 150, 0.6], [498, 168, 0.6]];
+const Star = ({ x, y, s, p }: P & { x: number; y: number; s: number }) => (
+  <path transform={`translate(${x} ${y}) scale(${s})`} d="M0 -7 Q1 -1 7 0 Q1 1 0 7 Q-1 1 -7 0 Q-1 -1 0 -7 Z" fill={p.petalLight} fillOpacity=".9" />
+);
+const cloud = (x: number, y: number, w: number) =>
+  `M${x} ${y} q ${w * 0.12} ${-w * 0.14} ${w * 0.26} ${-w * 0.05} q ${w * 0.1} ${-w * 0.16} ${w * 0.27} ${-w * 0.06} q ${w * 0.14} ${-w * 0.08} ${w * 0.22} ${w * 0.04} q ${w * 0.1} ${w * 0.01} ${w * 0.25} ${w * 0.07}`;
+
 function LinerPattern({ id, p }: P & { id: string }) {
   return (
     <>
-      <pattern id={`linerstripes-${id}`} width="44" height="44" patternUnits="userSpaceOnUse">
-        <rect width="44" height="44" fill={p.stripe1} />
-        <rect x="22" width="22" height="44" fill={p.stripe2} />
-      </pattern>
+      <linearGradient id={`sky-${id}`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor={p.stripe1} /><stop offset=".55" stopColor={p.stripe2} /><stop offset="1" stopColor={p.petal} />
+      </linearGradient>
+      <radialGradient id={`sun-${id}`} cx=".5" cy=".5" r=".5">
+        <stop offset="0" stopColor="#fff8ea" /><stop offset=".55" stopColor={p.petalLight} /><stop offset="1" stopColor={p.petal} />
+      </radialGradient>
+      <radialGradient id={`glow-${id}`} cx={SUN.x} cy={SUN.y} r="330" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stopColor="#fff3dc" stopOpacity=".75" /><stop offset=".45" stopColor={p.petalLight} stopOpacity=".28" /><stop offset="1" stopColor={p.petalLight} stopOpacity="0" />
+      </radialGradient>
       <pattern id={`liner-${id}`} width="600" height="414" patternUnits="userSpaceOnUse">
-        <rect width="600" height="414" fill={`url(#linerstripes-${id})`} />
-        {/* stems */}
-        <g fill="none" stroke={p.ink} strokeWidth="1.3">
-          <path d="M300 120 C 330 170, 360 210, 420 250" /><path d="M300 120 C 250 170, 200 220, 150 260" />
-          <path d="M470 70 C 450 120, 430 170, 420 250" />
+        <rect width="600" height="414" fill={`url(#sky-${id})`} />
+        <path d={rays} fill={p.petalLight} fillOpacity=".16" />
+        <rect width="600" height="414" fill={`url(#glow-${id})`} />
+        {stars.map(([x, y, k]) => <Star key={`${x}-${y}`} x={x} y={y} s={k} p={p} />)}
+        <g fill="none" stroke={p.petalLight} strokeOpacity=".7" strokeWidth="1.2" strokeLinecap="round">
+          <path d={cloud(70, 236, 150)} /><path d={cloud(96, 252, 110)} />
+          <path d={cloud(384, 214, 160)} /><path d={cloud(420, 232, 118)} />
         </g>
-        <Leaf x={330} y={170} a={-35} s={0.9} p={p} /><Leaf x={270} y={170} a={215} s={0.9} p={p} />
-        <Leaf x={440} y={150} a={-70} s={0.8} p={p} /><Leaf x={200} y={225} a={160} s={0.8} p={p} />
-        <Leaf x={380} y={225} a={10} s={0.85} p={p} /><Leaf x={455} y={110} a={-10} s={0.7} p={p} />
-        <Peony x={300} y={110} s={1.05} rot={8} p={p} />
-        <Peony x={485} y={60} s={0.85} rot={-20} p={p} />
-        <Peony x={130} y={70} s={0.8} rot={30} p={p} />
-        <Peony x={300} y={300} s={1} rot={-12} p={p} />
-        <Peony x={560} y={250} s={0.85} rot={14} p={p} />
-        <Peony x={40} y={260} s={0.85} rot={-30} p={p} />
+        {/* rising sun: drawn halo rings, then the disc sitting on the horizon */}
+        <g fill="none" stroke={p.ink} strokeOpacity=".45" strokeWidth="1">
+          <circle cx={SUN.x} cy={SUN.y} r="118" strokeDasharray="2 7" strokeLinecap="round" />
+          <circle cx={SUN.x} cy={SUN.y} r="102" />
+        </g>
+        <circle cx={SUN.x} cy={SUN.y} r="88" fill={`url(#sun-${id})`} stroke={p.ink} strokeOpacity=".55" strokeWidth="1.1" />
+        {/* horizon: soft dune lines */}
+        <path d="M0 360 C 120 340, 210 352, 300 348 C 400 344, 480 330, 600 350 L600 414 L0 414 Z" fill={p.petal} />
+        <path d="M0 360 C 120 340, 210 352, 300 348 C 400 344, 480 330, 600 350" fill="none" stroke={p.ink} strokeOpacity=".5" strokeWidth="1.1" />
+        <path d="M0 386 C 140 372, 250 384, 340 378 C 440 372, 520 366, 600 380" fill="none" stroke={p.ink} strokeOpacity=".3" strokeWidth="1" />
+        {/* corner peonies */}
+        <Leaf x={96} y={352} a={-30} s={0.62} p={p} /><Leaf x={80} y={362} a={200} s={0.55} p={p} />
+        <Leaf x={504} y={352} a={210} s={0.62} p={p} /><Leaf x={520} y={362} a={-20} s={0.55} p={p} />
+        <Peony x={52} y={372} s={0.72} rot={-18} p={p} />
+        <Peony x={548} y={372} s={0.72} rot={22} p={p} />
+        <Peony x={128} y={398} s={0.46} rot={40} p={p} />
+        <Peony x={472} y={398} s={0.46} rot={-36} p={p} />
       </pattern>
     </>
   );
@@ -499,7 +529,7 @@ function SealBody({ id, p }: P & { id: string }) {
   );
 }
 
-// warm wine wax seal (no blue in the reds, so it never reads violet) with a soft gold rim and the stamped monogram
+// warm coral wax seal (no blue in the reds, so it never reads violet) with a soft gold rim and the stamped monogram
 function WaxSeal({ id, p }: P & { id: string }) {
   return (
     <svg className="seal-svg" viewBox="0 0 120 120" aria-hidden>
@@ -511,7 +541,7 @@ function WaxSeal({ id, p }: P & { id: string }) {
           <stop offset="0" stopColor={p.waxIn1} /><stop offset="1" stopColor={p.waxIn2} />
         </radialGradient>
         <filter id={`waxShadow-${id}`} x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="1" dy="4" stdDeviation="3.5" floodColor="#1a0406" floodOpacity=".55" />
+          <feDropShadow dx="1" dy="4" stdDeviation="3.5" floodColor="#2a0f08" floodOpacity=".55" />
         </filter>
       </defs>
       {/* irregular poured-wax edge */}
@@ -519,7 +549,7 @@ function WaxSeal({ id, p }: P & { id: string }) {
         d="M60 4 C 74 3, 82 9, 92 12 C 104 16, 109 26, 113 37 C 118 48, 116 58, 117 68 C 118 82, 111 92, 102 101 C 93 110, 82 115, 68 116 C 55 118, 44 117, 33 111 C 21 105, 12 97, 7 85 C 2 73, 3 62, 4 51 C 5 39, 10 27, 19 19 C 29 10, 44 5, 60 4 Z" />
       {/* stamped recess */}
       <circle cx="60" cy="60" r="38" fill={`url(#waxInner-${id})`} />
-      <circle cx="60" cy="60" r="38" fill="none" stroke="#26070c" strokeOpacity=".5" strokeWidth="2" />
+      <circle cx="60" cy="60" r="38" fill="none" stroke="#3a140b" strokeOpacity=".5" strokeWidth="2" />
       <circle cx="60" cy="60" r="40.5" fill="none" stroke="#d2a26f" strokeOpacity=".32" strokeWidth="1.5" />
       {/* glossy highlight */}
       <ellipse cx="40" cy="30" rx="16" ry="7" fill="#fff" fillOpacity=".16" transform="rotate(-30 40 30)" />

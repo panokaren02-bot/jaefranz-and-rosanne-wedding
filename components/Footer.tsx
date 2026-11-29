@@ -18,9 +18,15 @@ export default function Footer() {
     <footer id="footer" className="footer">
       <div className="footer-main">
         <span className="footer-seal"><Monogram /></span>
-        <p className="footer-names">{wedding.bride} <span>&amp;</span> {wedding.groom}</p>
+        <p className="footer-names">{wedding.groom} <span>&amp;</span> {wedding.bride}</p>
         <p className="footer-date"><span>{wedding.dateLabel}</span><i aria-hidden /><span>{wedding.ceremony.name}</span></p>
-        {wedding.hashtag && <p className="footer-hash">{wedding.hashtag}</p>}
+        {wedding.hashtag && (
+          <div className="footer-tag">
+            <span className="footer-tag-label">Share your moments with</span>
+            {/* sized from its length (--n) so the whole hashtag stays on one line on a phone */}
+            <p className="footer-hash" style={{ "--n": wedding.hashtag.length } as React.CSSProperties}>{wedding.hashtag}</p>
+          </div>
+        )}
 
         <nav className="footer-links" aria-label="Sections">
           {links.map(([l, id]) => <a key={id} href={`#${id}`}>{l}</a>)}

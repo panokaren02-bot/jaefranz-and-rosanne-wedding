@@ -155,7 +155,7 @@ export default function FindTable() {
         )}
 
         {w.seating?.note && <p className="ft-note">{w.seating.note}</p>}
-        <p className="ft-sign">{w.bride} <span>&amp;</span> {w.groom}</p>
+        <p className="ft-sign">{w.groom} <span>&amp;</span> {w.bride}</p>
       </div>
     </main>
   );

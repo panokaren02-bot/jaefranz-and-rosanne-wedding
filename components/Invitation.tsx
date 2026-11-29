@@ -10,7 +10,7 @@ export default function Invitation() {
       <div className="invite-card narrow reveal">
         <span className="invite-mono" aria-hidden><Monogram /></span>
         <p className="eyebrow">With Grateful Hearts</p>
-        <p className="invite-names">{wedding.brideFull} <span className="amp">&amp;</span> {wedding.groomFull}</p>
+        <p className="invite-names">{wedding.groomFull} <span className="amp">&amp;</span> {wedding.brideFull}</p>
         <span className="invite-orn" aria-hidden>
           <svg viewBox="0 0 160 14" fill="none" stroke="currentColor" strokeWidth=".8" strokeLinecap="round">
             <path d="M8 7 H64 M96 7 H152" />

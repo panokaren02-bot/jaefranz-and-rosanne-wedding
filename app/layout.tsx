@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Playfair_Display, EB_Garamond, Pinyon_Script } from "next/font/google";
 import { getContent } from "@/lib/content";
 import { shareMeta, siteUrl } from "@/lib/seo";
@@ -11,11 +12,11 @@ const script = Pinyon_Script({ subsets: ["latin"], weight: "400", variable: "--f
 
 export async function generateMetadata(): Promise<Metadata> {
   const w = await getContent();
-  const couple = `${w.bride} & ${w.groom}`;
+  const couple = `${w.groom} & ${w.bride}`;
   return {
     metadataBase: new URL(siteUrl),
     applicationName: couple,
-    keywords: [couple, `${w.bride} and ${w.groom}`, "wedding", "wedding invitation", "RSVP", w.dateLabel, w.ceremony.name, w.hashtag].filter(Boolean),
+    keywords: [couple, `${w.groom} and ${w.bride}`, "wedding", "wedding invitation", "RSVP", w.dateLabel, w.ceremony.name, w.hashtag].filter(Boolean),
     authors: [{ name: couple }],
     creator: couple,
     category: "wedding",
@@ -25,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#511d29", colorScheme: "light", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#a24b3b", colorScheme: "light", width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // fonts & colours chosen in the dashboard (validated in lib/theme.ts)
@@ -35,7 +36,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${playfair.variable} ${garamond.variable} ${script.variable}`}>
       {css && <head><style id="wedding-theme" dangerouslySetInnerHTML={{ __html: css }} /></head>}
-      <body>{children}</body>
+      <body>
+        {/* the envelope shows before the page's JavaScript is ready (several seconds on slow phones). Remember a tap on it
+            in that gap, so Opening.tsx can open it once it loads instead of the tap doing nothing */}
+        <Script id="early-env-tap" strategy="beforeInteractive">
+          {`document.addEventListener("click",function(e){var t=e.target;if(t&&t.closest&&t.closest(".intro.stage-closed .env"))window.__envTap=1},true)`}
+        </Script>
+        {children}
+      </body>
     </html>
   );
 }

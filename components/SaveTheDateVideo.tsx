@@ -30,7 +30,7 @@ export default function SaveTheDateVideo() {
           {playing ? (
             <iframe
               src={youtubeEmbed(id)}
-              title={`${wedding.bride} & ${wedding.groom} — Save the Date`}
+              title={`${wedding.groom} & ${wedding.bride} — Save the Date`}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
