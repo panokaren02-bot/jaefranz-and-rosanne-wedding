@@ -11,6 +11,9 @@ type Filter = "all" | "yes" | "no" | "waiting" | "unseated" | "entourage";
 type Sort = "recent" | "name";
 
 const REFRESH_MS = 60_000;
+// The Entourage is being asked to RSVP again: their sheet replies from before this moment (incl. the "yes" written
+// when they accepted their role) count as no reply. They stay in the Entourage. Remove (or move) this to reset again.
+const ENTOURAGE_RSVP_FROM = Date.parse("2026-12-01T01:00:00+08:00");
 const yesNo = (v: string) => { const t = String(v || "").trim().toLowerCase(); return /^(y|yes|attending|accept)/.test(t) ? "yes" : /^(n|no|not|decline)/.test(t) ? "no" : t; };
 const time = (s: string) => { const t = Date.parse(s); return Number.isNaN(t) ? 0 : t; };
 
@@ -84,9 +87,10 @@ export default function Rsvps({ children, connected, invites = [], customRoles =
   const lines = useMemo<Line[]>(() => {
     if (!rows) return [];
     const pax = new Map((guestList ?? []).filter((g) => g.name.trim()).map((g) => [slugify(g.name), g]));
-    const replied = new Set(rows.map((r) => slugify(r.name)));
+    const current = rows.filter((r) => !entourage.has(slugify(r.name)) || time(r.submittedAt) >= ENTOURAGE_RSVP_FROM);
+    const replied = new Set(current.map((r) => slugify(r.name)));
     const inv = new Map(invites.filter((i) => i.name.trim()).map((i) => [slugify(i.name), i]));
-    const out: Line[] = rows.map((r) => ({ ...r, pax: pax.get(slugify(r.name))?.pax, entourage: entourage.has(slugify(r.name)) }));
+    const out: Line[] = current.map((r) => ({ ...r, pax: pax.get(slugify(r.name))?.pax, entourage: entourage.has(slugify(r.name)) }));
     const pending = new Map<string, { name: string; pax: number }>();
     for (const [k, g] of pax) pending.set(k, { name: g.name, pax: g.pax });
     for (const k of entourage) if (!pending.has(k)) pending.set(k, { name: inv.get(k)!.name.trim(), pax: 0 });
