@@ -199,7 +199,8 @@ h1, h2, h3, h4, p { margin: 0; }
   padding: calc(var(--sat) + clamp(22px, 5.5vh, 58px)) 18px calc(var(--sab) + clamp(18px, 4vh, 42px));
 }
 .op-std {
-  font: 400 min(15.5vw, 9.6vh, 5.8rem)/1.35 "Op Sign", "Op Cinzel", cursive;
+  font: 400 min(14vw, 9.6vh, 5.8rem)/1.35 "Op Sign", "Op Cinzel", cursive;
+  white-space: nowrap; /* always one line */
   color: #f7f0e6; padding: 0 .3em; margin-bottom: -.1em;
   text-shadow: 0 1px 2px rgba(40,28,18,.45), 0 2px 16px rgba(40,28,18,.55);
   animation: opWrite 2.6s cubic-bezier(.6,.05,.35,1) calc(1.6s * var(--k)) both;
@@ -323,6 +324,21 @@ h1, h2, h3, h4, p { margin: 0; }
 @keyframes opLeave { to { opacity: 0; transform: scale(1.18); filter: blur(12px); } }
 
 /* phones: shorter screens get squarer cards so everything fits above the browser bar */
+/* computers: a wider stage — one-line title across the top, bigger date cards, everything still fits the screen height */
+@media (min-width: 760px) {
+  .op-load-in { width: min(92vw, 860px); padding-top: calc(var(--sat) + clamp(28px, 6vh, 64px)); padding-bottom: calc(var(--sab) + clamp(24px, 5vh, 52px)); }
+  .op-std { font-size: min(8.5vw, 12vh, 8rem); line-height: 1.25; }
+  .op-days { font-size: min(1.5rem, 2.8vh); letter-spacing: .3em; }
+  .op-cards { width: min(100%, 66vh, 660px); gap: clamp(14px, 2vw, 24px); }
+  .op-card { aspect-ratio: 3 / 4; border-radius: 20px; }
+  .op-card b { font-size: min(3.4rem, 6vh); }
+  .op-card small { font-size: .72rem; letter-spacing: .2em; margin-top: 8px; }
+  .op-ready { font-size: .8rem; margin-top: clamp(18px, 3.4vh, 34px); }
+  .op-names { font-size: min(2.8rem, 5vh); }
+  .op-craft { font-size: .72rem; }
+  .op-bar { width: min(440px, 70%); }
+  .op-pct { font-size: .7rem; }
+}
 @media (max-height: 720px) { .op-card { aspect-ratio: 3 / 3.7; } .op-card figcaption { padding-bottom: 9%; } }
 @media (max-height: 620px) {
   .op-card { aspect-ratio: 1; border-radius: 12px; }
