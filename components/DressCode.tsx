@@ -1,12 +1,11 @@
 "use client";
-import { Fragment } from "react";
 import { useWedding } from "./WeddingProvider";
 import Photo from "./Photo";
 
 const NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
 // What to Wear: every attire group (dashboard → Dress Code → Attire by group) as an editorial "page":
-// numbered heading, framed illustration, gentlemen / ladies split by a hairline, palette and a closing note.
+// numbered heading, framed illustration, gentlemen / ladies side by side, palette and a closing note.
 export default function DressCode() {
   const wedding = useWedding();
   const { intro, groups } = wedding.dressCode;
@@ -39,9 +38,7 @@ export default function DressCode() {
 
         <div className="attire-list">
           {groups.map((g, i) => (
-            <Fragment key={g.title + i}>
-              {i > 0 && <div className="attire-sep" aria-hidden="true"><span /></div>}
-              <article className="attire-page">
+              <article key={g.title + i} className="attire-page">
                 <header className="attire-head reveal">
                   {groups.length > 1 && <span className="attire-num">{NUMERALS[i] ?? i + 1}</span>}
                   <h3 className="attire-title">{g.title}</h3>
@@ -50,6 +47,13 @@ export default function DressCode() {
                   <figure className="attire-art reveal d1">
                     <img src={g.image} alt={`${g.title} attire illustration`} loading="lazy" decoding="async" />
                   </figure>
+                )}
+                {g.colors.length > 0 && (
+                  <div className="attire-palette reveal d1">
+                    <div className="swatches">
+                      {g.colors.map((c, k) => <span key={c + k} className="swatch" style={{ background: c }} title={c} />)}
+                    </div>
+                  </div>
                 )}
                 <div className="attire reveal d1">
                   <div className="attire-col">
@@ -61,17 +65,8 @@ export default function DressCode() {
                     <p>{g.ladies}</p>
                   </div>
                 </div>
-                {g.colors.length > 0 && (
-                  <div className="attire-palette reveal d2">
-                    <small>The Palette</small>
-                    <div className="swatches">
-                      {g.colors.map((c, k) => <span key={c + k} className="swatch" style={{ background: c }} title={c} />)}
-                    </div>
-                  </div>
-                )}
                 {g.note && <p className="attire-note reveal d2">{g.note}</p>}
               </article>
-            </Fragment>
           ))}
         </div>
       </div>
