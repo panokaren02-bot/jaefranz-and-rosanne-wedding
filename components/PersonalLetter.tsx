@@ -11,7 +11,7 @@ const NOTE_FOR: Record<Group, NoteKey> = {
   parentsGroom: "special", parentsBride: "special",
   ninongs: "sponsors", ninangs: "sponsors", candleSponsors: "sponsors", veilSponsors: "sponsors", cordSponsors: "sponsors",
   bestMan: "honor", maidOfHonor: "honor",
-  groomSquad: "squad", brideSquad: "squad", bearers: "little", flowerGirls: "little", custom: "special",
+  groomSquad: "squad", brideSquad: "squad", juniorGroomsmen: "squad", juniorBridesmaids: "squad", bearers: "little", flowerGirls: "little", custom: "special",
 };
 
 // Shown only when the URL has ?to=<slug>, e.g. /?to=orlando-balbuena

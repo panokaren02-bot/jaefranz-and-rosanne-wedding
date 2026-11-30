@@ -3,17 +3,26 @@ import { slotOf, statusOf } from "./entourage";
 import { loadRows } from "./wishes";
 import { slugify, type GuestEntry, type Wedding } from "./wedding";
 
-/**
- * Names that already confirmed they're coming: an "attending" row in the RSVP sheet,
- * or an approved personal invite. They drop out of the RSVP search.
- */
-/** Entourage members (personal invites with an entourage role): they reply only through their personal invite link. */
+/** Entourage members (personal invites with an entourage role). */
 export const entourageKeys = (content: Wedding) =>
   new Set((content.invites ?? []).filter((i) => i.name.trim() && slotOf(i.role, content.customRoles)).map((i) => slugify(i.name)));
 
+/** The Entourage as RSVP-search entries (one seat each): they can find their name and leave a message too. */
+const entourageEntries = (content: Wedding): GuestEntry[] =>
+  (content.invites ?? []).filter((i) => i.name.trim() && slotOf(i.role, content.customRoles)).map((i) => ({ name: i.name.trim(), pax: 1 }));
+
+/** Guest list + Entourage, one entry per name (a guest-list entry wins). */
+const searchable = (content: Wedding) => cleanGuestList([...cleanGuestList(content.rsvp.guestList), ...entourageEntries(content)]);
+
+/**
+ * Names that already confirmed they're coming: an "attending" row in the RSVP sheet, or an approved
+ * personal invite. They drop out of the RSVP search. An Entourage member's approved invite doesn't
+ * count here, so they can still RSVP once (and leave a message).
+ */
 async function confirmedKeys(content: Wedding): Promise<Set<string>> {
   const out = new Set<string>();
-  for (const i of content.invites ?? []) if (statusOf(i) === "approved") out.add(slugify(i.name));
+  const ent = entourageKeys(content);
+  for (const i of content.invites ?? []) { const k = slugify(i.name); if (statusOf(i) === "approved" && !ent.has(k)) out.add(k); }
   try {
     // newest row per name wins, so someone who said yes and later declined can be found again
     const latest = new Map<string, string>();
@@ -85,8 +94,7 @@ export async function searchGuests(query: string): Promise<{ matches: GuestEntry
   if (!q.length) return { matches: [], suggestions: [] };
   const content = await getContent();
   const done = await confirmedKeys(content);
-  const ent = entourageKeys(content);
-  const list = cleanGuestList(content.rsvp.guestList).filter((g) => !done.has(slugify(g.name)) && !ent.has(slugify(g.name)));
+  const list = searchable(content).filter((g) => !done.has(slugify(g.name)));
   const matches = list.filter((g) => prefixMatch(q, g.name)).slice(0, 6);
   if (matches.length) return { matches, suggestions: [] };
   const suggestions = list
@@ -102,6 +110,6 @@ export async function searchGuests(query: string): Promise<{ matches: GuestEntry
 export async function guestByName(name: string): Promise<(GuestEntry & { confirmed: boolean }) | undefined> {
   const key = slugify(name);
   const content = await getContent();
-  const entry = cleanGuestList(content.rsvp.guestList).find((g) => slugify(g.name) === key);
+  const entry = searchable(content).find((g) => slugify(g.name) === key);
   return entry && { ...entry, confirmed: (await confirmedKeys(content)).has(key) };
 }

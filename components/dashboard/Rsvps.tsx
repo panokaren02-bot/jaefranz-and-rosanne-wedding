@@ -77,7 +77,7 @@ export default function Rsvps({ children, connected, invites = [], customRoles =
   const tableOf = (r: Row) => (tables[slugify(r.name)] ?? "").trim();
 
   // replies + (search mode) the guest-list names still waiting, with the seats reserved for each
-  // the Entourage (personal invites with an entourage role): always counted, answered only through their invite link
+  // the Entourage (personal invites with an entourage role): listed with everyone, but counted on their own
   const entourage = useMemo(() => new Set(invites.filter((i) => i.name.trim() && slotOf(i.role, customRoles)).map((i) => slugify(i.name))), [invites, customRoles]);
 
   // replies + guest-list names still waiting (search mode) + Entourage members, with the seats reserved for each
@@ -103,22 +103,27 @@ export default function Rsvps({ children, connected, invites = [], customRoles =
     return out;
   }, [rows, guestList, invites, entourage]);
 
+  // guest counts leave the Entourage out; they get their own tally
   const count = useMemo(() => {
-    const yes = lines.filter((l) => l.attending === "yes");
+    const guests = lines.filter((l) => !l.entourage);
+    const ent = lines.filter((l) => l.entourage);
+    const yes = guests.filter((l) => l.attending === "yes");
     return {
-      all: lines.length, yes: yes.length, no: lines.filter((l) => l.attending === "no").length,
-      waiting: lines.filter((l) => l.waiting).length, unseated: yes.filter((l) => !tableOf(l)).length,
-      entourage: lines.filter((l) => l.entourage).length,
+      all: lines.length, yes: yes.length, no: guests.filter((l) => l.attending === "no").length,
+      waiting: guests.filter((l) => l.waiting).length,
+      unseated: lines.filter((l) => l.attending === "yes" && !tableOf(l)).length,
+      entourage: ent.length, entYes: ent.filter((l) => l.attending === "yes").length,
       guests: yes.reduce((n, l) => n + (l.guests || 1), 0),
       reserved: (guestList ?? []).reduce((n, g) => n + (g.name.trim() ? g.pax : 0), 0),
-      replies: rows?.length ?? 0,
+      replies: (rows ?? []).filter((r) => !entourage.has(slugify(r.name))).length,
     };
-  }, [lines, guestList, rows, tables]);
+  }, [lines, guestList, rows, tables, entourage]);
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return lines
-      .filter((l) => filter === "all" || (filter === "entourage" ? l.entourage : filter === "waiting" ? l.waiting : filter === "unseated" ? l.attending === "yes" && !tableOf(l) : l.attending === filter))
+      .filter((l) => filter === "all" || (filter === "entourage" ? l.entourage : filter === "unseated" ? l.attending === "yes" && !tableOf(l)
+        : !l.entourage && (filter === "waiting" ? l.waiting : l.attending === filter)))
       .filter((l) => !needle || [l.name, l.phone, l.message, tableOf(l)].some((v) => String(v ?? "").toLowerCase().includes(needle)))
       .sort((a, b) => sort === "name" ? a.name.localeCompare(b.name) : (time(b.submittedAt) - time(a.submittedAt)) || ((b.row ?? 0) - (a.row ?? 0)));
   }, [lines, filter, q, sort, tables]);
@@ -178,6 +183,7 @@ export default function Rsvps({ children, connected, invites = [], customRoles =
             <span><b>{rows ? count.guests : "–"}</b>{search ? <> / {count.reserved}</> : null} pax</span>
             <span><b>{rows ? count.no : "–"}</b> declined</span>
             {(search || !!count.waiting) && <span><b>{rows ? count.waiting : "–"}</b> no reply</span>}
+            {!!count.entourage && <span title="Not included in the guest counts"><b>{rows ? count.entYes : "–"}</b> / {count.entourage} entourage</span>}
             {!!count.unseated && <button type="button" className="db-rs-alert" onClick={() => setFilter("unseated")} title="Show who still needs a table">
               <b>{count.unseated}</b> need a table</button>}
           </div>

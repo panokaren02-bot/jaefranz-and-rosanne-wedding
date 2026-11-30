@@ -3,8 +3,7 @@ import { revalidateTag } from "next/cache";
 import { scriptPost } from "@/lib/appsScript";
 import { getContent } from "@/lib/content";
 import { WISHES_TAG } from "@/lib/wishes";
-import { entourageKeys, guestByName, searchGuests } from "@/lib/guestList";
-import { slugify } from "@/lib/wedding";
+import { guestByName, searchGuests } from "@/lib/guestList";
 
 // Public RSVP search (search mode): GET /api/rsvp?q=<name>  →  { ok, matches: [{ name, pax }], suggestions: [...] }
 export async function GET(req: Request) {
@@ -32,13 +31,9 @@ export async function POST(req: Request) {
   if ((attending === "yes" || phone) && !PHONE.test(phone)) return bad("Please enter a valid phone number.");
   if (clip(b.message, 1000).trim().length < 3) return bad("Please leave a message for the couple.");
 
-  // search mode: only encoded names can reply, and never for more seats than reserved for them
+  // search mode: only encoded names (and the Entourage, 1 seat each) can reply, and never for more seats than reserved for them
   const content = await getContent();
   const { rsvp } = content;
-  // the Entourage answers only through their personal invite link (it also counts them in the RSVP list)
-  if (entourageKeys(content).has(slugify(name))) {
-    return bad("You’re part of our Entourage! Please reply through the personal invitation link we sent you.", 403);
-  }
   let maxPax = Math.max(1, Math.min(10, Number(rsvp.maxGuests) || 1));
   if (rsvp.mode === "search") {
     const entry = await guestByName(name);

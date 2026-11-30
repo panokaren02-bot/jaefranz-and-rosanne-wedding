@@ -6,7 +6,7 @@ import type { CustomRole, HonorTitle, Invite, InviteStatus, Wedding } from "./we
 
 export type Group =
   | "parentsGroom" | "parentsBride" | "ninongs" | "ninangs" | "candleSponsors" | "veilSponsors" | "cordSponsors"
-  | "bestMan" | "maidOfHonor" | "groomSquad" | "brideSquad" | "bearers" | "flowerGirls" | "custom";
+  | "bestMan" | "maidOfHonor" | "groomSquad" | "brideSquad" | "juniorGroomsmen" | "juniorBridesmaids" | "bearers" | "flowerGirls" | "custom";
 export type Slot = { group: Group; sub?: string }; // sub = bearer title ("Ring Bearer") or a custom role's label
 
 // In the order of the printed entourage. (Keys kept from earlier versions so saved invites keep their place:
@@ -23,6 +23,8 @@ export const GROUPS: { key: Group; label: string; add: string }[] = [
   { key: "maidOfHonor", label: "Matron of Honor", add: "Add matron of honor" },
   { key: "groomSquad", label: "Groomsmen", add: "Add groomsman" },
   { key: "brideSquad", label: "Bridesmaid", add: "Add bridesmaid" },
+  { key: "juniorGroomsmen", label: "Junior Groomsmen", add: "Add junior groomsman" },
+  { key: "juniorBridesmaids", label: "Junior Bridesmaid", add: "Add junior bridesmaid" },
   { key: "bearers", label: "Bearers", add: "Add bearer" },
   { key: "flowerGirls", label: "Flower Girls", add: "Add flower girl" },
   { key: "custom", label: "Other roles", add: "Add person" },
@@ -58,6 +60,8 @@ export function slotOf(role: string, custom: CustomRole[] = []): Slot | null {
   if (/candle/.test(r)) return { group: "candleSponsors" };
   if (/veil/.test(r)) return { group: "veilSponsors" };
   if (/\bcord\b/.test(r)) return { group: "cordSponsors" };
+  if (/\b(junior|jr)\b/.test(r) && /groomsm[ae]n|groom'?s\s*m[ae]n/.test(r)) return { group: "juniorGroomsmen" };
+  if (/\b(junior|jr)\b/.test(r) && /brides\s*maid|bride'?s\s*maid/.test(r)) return { group: "juniorBridesmaids" };
   const c = customRoleOf(role, custom);
   if (c) return { group: "custom", sub: c.label.trim() || c.ask.trim() };
   if (/best\s*man/.test(r)) return { group: "bestMan" };
@@ -92,6 +96,8 @@ export function roleFor(s: Slot, w: Pick<Wedding, "groom" | "bride"> & { honorTi
     case "maidOfHonor": return `${w.bride}’s ${honorTitleOf(w)}`;
     case "groomSquad": return "one of our groomsmen";
     case "brideSquad": return "one of our bridesmaids";
+    case "juniorGroomsmen": return "one of our junior groomsmen";
+    case "juniorBridesmaids": return "one of our junior bridesmaids";
     case "bearers": return `our ${(s.sub || "Bearer").trim().toLowerCase().replace(/^bible\b/, "Bible")}`;
     case "flowerGirls": return "our flower girl";
     case "custom": return s.sub ? `our ${s.sub.replace(/s$/, "").toLowerCase()}` : "";

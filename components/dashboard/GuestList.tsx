@@ -27,8 +27,8 @@ export function Pax({ value, onChange, label }: { value: number; onChange: (n: n
 
 /**
  * Search mode: adding names to the RSVP guest list, right above the responses table (type one, or paste a list).
- * Editing and removing happen on each row of the table. The Entourage is listed and counted on its own: they
- * answer only through their personal invite, so they're never added here.
+ * Editing and removing happen on each row of the table. The Entourage is listed and counted on its own: their
+ * names are already searchable in the RSVP form, so they're never added here.
  */
 export default function GuestTools({ items, onChange, onAdded, invites = [], customRoles = [] }: {
   items: GuestEntry[]; onChange: (v: GuestEntry[]) => void; onAdded?: (keys: string[]) => void; invites?: Invite[]; customRoles?: CustomRole[];
@@ -56,7 +56,7 @@ export default function GuestTools({ items, onChange, onAdded, invites = [], cus
     const name = draft.name.trim().replace(/\s+/g, " ");
     if (!name) { setAddErr("Type a name first."); return; }
     if (keys.has(slugify(name))) { setAddErr(`“${name}” is already on the list.`); return; }
-    if (entKeys.has(slugify(name))) { setAddErr(`“${name}” is in the Entourage: they're already counted and reply through their personal invite.`); return; }
+    if (entKeys.has(slugify(name))) { setAddErr(`“${name}” is in the Entourage: their name is already searchable in the RSVP form.`); return; }
     addMany([{ name, pax: draft.pax }]);
     setDraft({ name: "", pax: 1 }); setAddErr("");
     nameInput.current?.focus();

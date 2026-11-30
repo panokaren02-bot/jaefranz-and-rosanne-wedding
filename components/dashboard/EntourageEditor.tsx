@@ -11,6 +11,7 @@ const CARDS: { title: string; groups: Group[]; cols?: 2 | 3 }[] = [
   { title: "Secondary sponsors", groups: ["candleSponsors", "veilSponsors", "cordSponsors"], cols: 3 },
   { title: "Best man & matron of honor", groups: ["bestMan", "maidOfHonor"] },
   { title: "Groomsmen & bridesmaid", groups: ["groomSquad", "brideSquad"] },
+  { title: "Junior groomsmen & junior bridesmaid", groups: ["juniorGroomsmen", "juniorBridesmaids"] },
   { title: "Bearers & flower girls", groups: ["bearers", "flowerGirls"] },
 ];
 
@@ -64,7 +65,7 @@ export default function EntourageEditor({ w, onChange }: { w: Wedding; onChange:
       role: roleFor({ group: g, sub: g === "bearers" ? "Ring Bearer" : undefined }, w) };
   };
   // roles that are now built in (candle, veil, cord sponsors…) no longer need their own custom list
-  const nowBuiltIn = new Set<string>(["parentsGroom", "parentsBride", "candleSponsors", "veilSponsors", "cordSponsors"]);
+  const nowBuiltIn = new Set<string>(["parentsGroom", "parentsBride", "candleSponsors", "veilSponsors", "cordSponsors", "juniorGroomsmen", "juniorBridesmaids"]);
   const custom = (w.customRoles ?? []).filter((c) => (c.label.trim() || c.ask.trim()) && !nowBuiltIn.has(slotOf(c.ask || c.label)?.group ?? ""));
   const cards: { title: string; lists: List[]; cols?: 2 | 3 }[] = [
     ...CARDS.map((c) => ({ title: c.title.replace("matron of honor", honorTitleOf(w).toLowerCase()), cols: c.cols, lists: c.groups.map(builtIn) })),

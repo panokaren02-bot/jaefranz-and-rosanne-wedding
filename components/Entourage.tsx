@@ -115,6 +115,7 @@ export default function Entourage() {
           ]} />
           <Pair left={{ title: "Best Man", names: names("bestMan") }} right={{ title: honorTitleOf(wedding), names: names("maidOfHonor") }} />
           <Pair left={{ title: "Groomsmen", names: names("groomSquad") }} right={{ title: "Bridesmaid", names: names("brideSquad") }} />
+          <Pair left={{ title: "Junior Groomsmen", names: names("juniorGroomsmen") }} right={{ title: "Junior Bridesmaid", names: names("juniorBridesmaids") }} />
           {chunks(bearers.filter((b) => b.names.length), 3).map((row, i) => <Trio key={`b${i}`} cols={row} />)}
           {g.flowerGirls.length > 0 && <Single col={{ title: "Flower Girls", names: names("flowerGirls") }} />}
           {chunks(extra, 3).map((row, i) => <Trio key={`x${i}`} cols={row} />)}
