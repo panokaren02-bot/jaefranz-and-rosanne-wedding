@@ -2,12 +2,12 @@
 // is drawn from the palette built here; light and dark tones are derived from the chosen colours.
 
 export const OPENING_COLORS: { key: string; label: string; hint: string; def: string }[] = [
-  { key: "envelope", label: "Envelope", hint: "The paper of the envelope and its flap", def: "#f2c79a" },
-  { key: "stripe1", label: "Liner sky (top)", hint: "Top of the sunrise sky inside the envelope", def: "#c96c42" },
-  { key: "stripe2", label: "Liner sky (middle)", hint: "Middle of the sunrise sky, above the sun", def: "#f0a26a" },
-  { key: "petal", label: "Liner sun & flowers", hint: "The sun, dunes, peonies and leaves on the liner", def: "#fbd0b4" },
-  { key: "ink", label: "Liner outlines", hint: "Line drawing of the sun rings, dunes and flowers", def: "#c9643f" },
-  { key: "seal", label: "Wax seal", hint: "The seal that cracks open", def: "#a24b3b" },
+  { key: "envelope", label: "Envelope", hint: "The paper of the envelope and its flap", def: "#dcc3a2" },
+  { key: "stripe1", label: "Liner sky (top)", hint: "Top of the sunrise sky inside the envelope", def: "#a37a58" },
+  { key: "stripe2", label: "Liner sky (middle)", hint: "Middle of the sunrise sky, above the sun", def: "#c9a27e" },
+  { key: "petal", label: "Liner sun & flowers", hint: "The sun, dunes, peonies and leaves on the liner", def: "#ecdcc8" },
+  { key: "ink", label: "Liner outlines", hint: "Line drawing of the sun rings, dunes and flowers", def: "#9a6b52" },
+  { key: "seal", label: "Wax seal", hint: "The seal that cracks open", def: "#8a6a50" },
 ];
 
 const HEX = /^#[0-9a-f]{6}$/i;

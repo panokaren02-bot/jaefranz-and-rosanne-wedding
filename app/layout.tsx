@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#a24b3b", colorScheme: "light", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#8a6a50", colorScheme: "light", width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // fonts & colours chosen in the dashboard (validated in lib/theme.ts)
@@ -37,10 +37,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en" className={`${playfair.variable} ${garamond.variable} ${script.variable}`}>
       {css && <head><style id="wedding-theme" dangerouslySetInnerHTML={{ __html: css }} /></head>}
       <body>
-        {/* the envelope shows before the page's JavaScript is ready (several seconds on slow phones). Remember a tap on it
+        {/* the opening shows before the page's JavaScript is ready (several seconds on slow phones). Remember a tap on its button
             in that gap, so Opening.tsx can open it once it loads instead of the tap doing nothing */}
         <Script id="early-env-tap" strategy="beforeInteractive">
-          {`document.addEventListener("click",function(e){var t=e.target;if(t&&t.closest&&t.closest(".intro.stage-closed .env"))window.__envTap=1},true)`}
+          {`document.addEventListener("click",function(e){var t=e.target;if(t&&t.closest&&t.closest(".op.stage-closed .op-btn"))window.__envTap=1},true)`}
         </Script>
         {children}
       </body>

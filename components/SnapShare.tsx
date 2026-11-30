@@ -24,7 +24,7 @@ function qrPng(value: string, scale = 16) {
   c.width = c.height = size;
   const ctx = c.getContext("2d")!;
   ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, size, size);
-  ctx.fillStyle = "#a24b3b";
+  ctx.fillStyle = "#8a6a50";
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) ctx.fillRect((k + pad) * scale, (r + pad) * scale, scale, scale);
   return c.toDataURL("image/png");
 }

@@ -9,7 +9,7 @@
   display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 0; border-radius: 7px; background: none;
   color: var(--db-soft); font: 500 14px var(--font-body); cursor: pointer; white-space: nowrap;
 }
-.db-inv-filter button b { min-width: 22px; padding: 1px 6px; border-radius: 999px; background: rgba(162, 75, 59,.07); font-size: .75rem; font-weight: 600; text-align: center; }
+.db-inv-filter button b { min-width: 22px; padding: 1px 6px; border-radius: 999px; background: rgba(138, 106, 80,.07); font-size: .75rem; font-weight: 600; text-align: center; }
 .db-inv-filter button.on { background: var(--db-brand); color: #f5f0e8; }
 .db-inv-filter button.on b { background: rgba(255,255,255,.2); }
 .db-inv-filter .db-f-pending b { background: #fff1d2; color: #8a6414; }

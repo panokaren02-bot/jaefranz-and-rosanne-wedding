@@ -257,7 +257,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
               <Card title="Section photos">
                 <p className="db-hint">Each section can have a <b>portrait</b> photo for phones and a <b>landscape</b> one for computers. If only one is set, it&apos;s used everywhere.</p>
                 <div className="db-slots">
-                  {(Object.keys(photoSlotInfo) as PhotoSlotKey[]).filter((k) => !["ceremony", "reception", "card", "envLeft", "envRight", "envCenter"].includes(k)).map((k) => <SlotEditor key={k} c={c} slot={k} up={up} connected={connected} titled />)}
+                  {(Object.keys(photoSlotInfo) as PhotoSlotKey[]).filter((k) => !["ceremony", "reception", "card", "loader", "invite", "envLeft", "envRight", "envCenter"].includes(k)).map((k) => <SlotEditor key={k} c={c} slot={k} up={up} connected={connected} titled />)}
                 </div>
               </Card>
               <Card title="Save the Date video">
@@ -279,7 +279,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
                 <PhotoGrid label="Gallery photos" items={c.photos.gallery} enabled={connected} onChange={(v) => up((d) => { d.photos.gallery = v; })}
                   hint="Shown in the “Our Story in Frames” section. Select several files at once to add them together." />
               </Card>
-              <p className="db-hint">The envelope&apos;s photos and the background collage are in the <b>Opening</b> tab.</p>
+              <p className="db-hint">The loading screen&apos;s photos and the “You are invited” background are in the <b>Opening</b> tab.</p>
             </Section>
           )}
 

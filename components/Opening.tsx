@@ -35,7 +35,7 @@ export default function Opening() {
       const id = decodeURIComponent(window.location.hash.slice(1));
       if (id) setTimeout(() => document.getElementById(id)?.scrollIntoView(), 80); // after the page unlocks
     }
-    // the guest tapped the seal before the page's JavaScript was ready (see the early-env-tap script in app/layout.tsx)
+    // the guest tapped "Open Invitation" before the page's JavaScript was ready (see the early-env-tap script in app/layout.tsx)
     const w = window as Window & { __envTap?: number };
     if (w.__envTap) { w.__envTap = 0; if (!q.has("view")) open(); }
   }, []);
@@ -100,35 +100,19 @@ export default function Opening() {
   const later = (ms: number, next: Stage) => timers.current.push(setTimeout(() => setStage(next), ms));
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
+  // "Open Invitation": start the song, then the scene bursts into glitter and dissolves into the hero
   const open = () => {
     if (stage !== "closed") return;
     window.scrollTo({ top: 0 });
     startMusic();
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setStage("rising");
-      later(400, "ready");
-      return;
-    }
-    // seal cracks + flap opens → card is drawn out (it stays in the envelope) → photos fan out + "View Invitation"
-    setStage("opening");
-    // seal cracks (0–1s) · flap peels open slowly (0.75–2.85s) · card drawn out (2.9–5.5s) · waits for the button
-    later(2900, "rising");
-    later(5500, "ready");
-  };
-
-  // "View Invitation": a staged exit into the site (globals.css, "View Invitation" — a staged exit)
-  const view = () => {
-    if (stage !== "ready") return;
     setStage("leaving");
-    // the hero starts its entrance while the envelope is still dissolving over it (see Hero.tsx)
-    // photos tossed up · envelope drops · card pops (0–1.4s) → card comes forward and fills the screen (1.3–2.55s)
-    // → holds a beat → dissolves into the hero (2.85–3.75s)
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    timers.current.push(setTimeout(() => window.dispatchEvent(new Event("wedding:reveal")), calm ? 200 : 3350));
-    later(calm ? 900 : 3800, "open");
+    // the hero starts its entrance while the scene is still fading over it (see Hero.tsx)
+    timers.current.push(setTimeout(() => window.dispatchEvent(new Event("wedding:reveal")), calm ? 100 : 1000));
+    later(calm ? 400 : 1900, "open");
   };
 
-  // The envelope tap starts the song (browsers only allow sound after a tap). If that is blocked,
+  // The "Open Invitation" tap starts the song (browsers only allow sound after a tap). If that is blocked,
   // the next tap or key press anywhere starts it. It then loops for as long as the page is open.
   const userPaused = useRef(false);
   const startMusic = () => {
@@ -146,7 +130,7 @@ export default function Opening() {
   return (
     <>
       {/* ── Opening scene ── */}
-      {stage !== "open" && <IntroScene stage={stage} guest={guest} onOpen={open} onView={view} />}
+      {stage !== "open" && <IntroScene stage={stage} guest={guest} onOpen={open} />}
 
       {/* ── Nav ── */}
       <header className={`nav ${solid ? "solid" : ""} ${menu ? "menu-open" : ""}`}>

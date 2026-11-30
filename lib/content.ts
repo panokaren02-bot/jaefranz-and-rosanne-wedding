@@ -20,6 +20,38 @@ function withStoryPhotos(story: Wedding["loveStory"]): Wedding["loveStory"] {
   return { ...story, chapters: story.chapters.map((c, i) => (missingLocal(c.image) ? { ...c, image: defaults[i % defaults.length].image } : c)) };
 }
 
+/** Saved site photos that no longer exist in /public (e.g. after the photo folders were replaced) fall back to the
+ *  default photo of the same slot / position, so no section ever shows a broken image. Uploads are left alone. */
+function withPhotos(photos: Wedding["photos"]): Wedding["photos"] {
+  const def = defaultWedding.photos;
+  const pick = <T,>(list: T[], i: number) => list[i % list.length];
+  const slots = { ...photos.slots };
+  for (const [k, slot] of Object.entries(slots) as [keyof typeof slots, (typeof slots)[keyof typeof slots]][]) {
+    if (!slot) continue;
+    const fixed = { ...slot };
+    for (const side of ["m", "d"] as const) {
+      if (!missingLocal(fixed[side])) continue;
+      const d = def.slots[k]?.[side];
+      if (d && !missingLocal(d)) fixed[side] = d; else delete fixed[side];
+    }
+    slots[k] = fixed;
+  }
+  const list = (saved: string[], defaults: string[]) =>
+    saved.some((src) => missingLocal(src)) ? saved.map((src, i) => (missingLocal(src) ? pick(defaults, i) : src)) : saved;
+  const heroSlides = photos.heroSlides.some((x) => missingLocal(x.m) || missingLocal(x.d))
+    ? photos.heroSlides.map((x, i) => {
+        const d = pick(def.heroSlides, i);
+        return { m: missingLocal(x.m) ? d.m : x.m, d: missingLocal(x.d) ? d.d : x.d };
+      })
+    : photos.heroSlides;
+  return {
+    ...photos, slots, heroSlides,
+    savedateSlides: list(photos.savedateSlides, def.savedateSlides),
+    gallery: list(photos.gallery, def.gallery),
+    collage: list(photos.collage, def.collage),
+  };
+}
+
 /** Where the invite names came from: the sheet, no "Invites" tab yet, or an Apps Script deployment too old to send them. */
 export type InvitesSource = "sheet" | "no-tab" | "old-script" | "offline";
 export type LoadedContent = Wedding & { invitesSource?: InvitesSource };
@@ -50,6 +82,7 @@ export async function getContent(opts: { fresh?: boolean } = {}): Promise<Loaded
     const content = res.content ? mergeContent(defaultWedding, res.content) : { ...defaultWedding };
     content.loveStory = withStoryPhotos(content.loveStory);
     content.reminders = withReminderPhotos(content.reminders);
+    content.photos = withPhotos(content.photos);
     content.invites = normalizeInvites(res.invites); // [] until the Invites tab exists
     // the current Code.gs always sends `invites` (null when the tab is missing); older deployments don't send it
     const invitesSource: InvitesSource = Array.isArray(res.invites) ? "sheet" : res.invites === null ? "no-tab" : "old-script";

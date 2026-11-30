@@ -85,13 +85,13 @@ export const defaultWedding = {
     { time: "5:30 PM", label: "Reception", note: "Dubai Marine Beach Resort & Spa" },
   ] as { time: string; label: string; note?: string }[],
 
-  // Color motif
+  // Color motif — Rustic Romantic, warm beige
   motif: [
-    { name: "Champagne", hex: "#D5B293" },
-    { name: "Muted Rose", hex: "#C88387" },
-    { name: "Maroon", hex: "#651F2A" },
-    { name: "Navy", hex: "#1E2A44" },
-    { name: "Butter", hex: "#F6D99F" },
+    { name: "Sand", hex: "#E4D2BA" },
+    { name: "Warm Beige", hex: "#DCC6A8" },
+    { name: "Camel", hex: "#B8936C" },
+    { name: "Dusty Clay", hex: "#B98A74" },
+    { name: "Mocha", hex: "#6F5443" },
   ],
 
   dressCode: {
@@ -108,7 +108,7 @@ export const defaultWedding = {
         title: "Guests",
         gentlemen: "Semi formal / formal attire in our color shades",
         ladies: "Semi formal / formal attire in our color shades",
-        colors: ["#D5B293", "#C88387", "#651F2A", "#1E2A44", "#F6D99F"],
+        colors: ["#E4D2BA", "#DCC6A8", "#B8936C", "#B98A74", "#6F5443"],
         note: "Please do not wear white.",
       },
     ],
@@ -256,8 +256,17 @@ export const defaultWedding = {
     sizes: {} as Sizes, // text sizes per part of the site, in % (Fonts & Colors → Text sizes)
   },
 
-  // Opening screen (the envelope). Dashboard → Opening. Names, date, time and venue come from the other tabs.
+  // Opening (dashboard → Opening): the "Save the Date" loading screen, then "You are invited" with the
+  // "Open Invitation" button. Names and date come from Couple & Date. (Older envelope fields below are kept for saved content.)
   opening: {
+    loaderTitle: "Save the Date",
+    loaderReady: "Almost ready for",
+    loaderCraft: "Crafting your invitation experience",
+    loaderSeconds: 10, // how long the loading screen plays before "You are invited" (6–20 seconds)
+    loaderPercent: true, // 0–100% under the progress bar
+    youAre: "You are",
+    invitedWord: "Invited!",
+    openButton: "Open Invitation",
     eyebrow: "Together with their families",
     hint: "Tap the seal to open",
     invited: "You are invited",
@@ -270,14 +279,14 @@ export const defaultWedding = {
     cardClosing: "We can't wait to celebrate with you",
     showHashtag: true,
     button: "View Invitation",
-    countdown: true,
+    countdown: true, // the "52 more days to go" line on the loading screen
     countText: "to go", // "48 days to go"
     todayText: "Today is the day",
     // handwritten captions on the 12 collage prints (only the polaroids — 1, 3, 5, 7, 8, 10, 12 — show one)
     captions: ["first chapter", "", "you & me", "", "forever", "", "us, always", "", "", "♡", "", "2027"] as string[],
     bouquet: "/decoration/sunflower-peach.webp", // transparent image over an envelope corner; "" = none (see BOUQUETS in lib/opening.ts)
     bouquetSide: "left" as "left" | "right",
-    dust: true, // floating golden specks
+    dust: true, // a few faint drifting specks on "You are invited"
     colors: {} as Record<string, string>, // envelope / liner / seal colours, see lib/opening.ts ({} = original)
   },
 
@@ -294,10 +303,12 @@ export const defaultWedding = {
       rsvp: { m: "/images/rsvp-m.webp", d: "/images/rsvp-d.webp" },
       thanks: { m: "/images/thanks-m.webp", d: "/images/thanks-d.webp" },
       card: { d: "/images/landscape/couples%20(5).webp" },
-      // photos fanned out of the envelope, either side of the card (opening screen)
+      // opening: loading-screen and "You are invited" backgrounds, and the Month / Day / Year cards
+      loader: { m: "/images/loader-m.webp", d: "/images/loader-d.webp" },
+      invite: { m: "/images/savedate-m.webp", d: "/images/savedate-d.webp" },
       envLeft: { m: "/images/portrait/couples%20(6).webp" },
-      envRight: { m: "/images/portrait/couples%20(8).webp" },
-      envCenter: { m: "/images/portrait/couples%20(10).webp" },
+      envRight: { m: "/images/portrait/couples%20(7).webp" },
+      envCenter: { m: "/images/portrait/couples%20(3).webp" },
     } as Record<PhotoSlotKey, PhotoSlot>,
     // Save the Date top photo on phones: crossfades through these portrait photos (empty = use the slot above)
     savedateSlides: [
@@ -314,11 +325,11 @@ export const defaultWedding = {
     // Photos used in Save the Date are skipped automatically (components/Hero.tsx).
     // golden-hour dunes first (they carry the sunrise palette), then the wedding-day walks by the water
     heroSlides: [
-      { m: "/images/portrait/couples%20(10).webp", d: "/images/landscape/couples%20(5).webp" },
+      { m: "/images/portrait/couples%20(1).webp", d: "/images/landscape/couples%20(5).webp" },
       { m: "/images/portrait/couples%20(2).webp", d: "/images/landscape/couples%20(3).webp" },
       { m: "/images/portrait/couples%20(6).webp", d: "/images/landscape/couples%20(6).webp" },
-      { m: "/images/portrait/couples%20(9).webp", d: "/images/landscape/couples%20(8).webp" },
-      { m: "/images/portrait/couples%20(8).webp", d: "/images/landscape/couples%20(9).webp" },
+      { m: "/images/portrait/couples%20(4).webp", d: "/images/landscape/couples%20(8).webp" },
+      { m: "/images/portrait/couples%20(7).webp", d: "/images/landscape/couples%20(9).webp" },
     ] as { m?: string; d?: string }[],
     // opening-screen collage: exactly 12 prints (positions are fixed in CSS .c1 … .c12)
     collage: Array.from({ length: 12 }, (_, i) => `/images/c${i + 1}.webp`) as string[],
@@ -347,9 +358,11 @@ export const photoSlotInfo = {
   rsvp: "RSVP background",
   thanks: "Thank You background",
   card: "Invitation card (inside the envelope)",
-  envLeft: "Envelope photo — left of the card",
-  envRight: "Envelope photo — right of the card",
-  envCenter: "Envelope photo — center, in front",
+  loader: "Loading screen background",
+  invite: "“You are invited” background",
+  envLeft: "Loading screen — Month card",
+  envCenter: "Loading screen — Day card",
+  envRight: "Loading screen — Year card",
 } as const;
 export type PhotoSlotKey = keyof typeof photoSlotInfo;
 

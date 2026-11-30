@@ -20,20 +20,20 @@ const D = (n) => find('public/images/landscape', n);
 
 // name -> { m: mobile (portrait) source, d: desktop (landscape) source }
 const MAP = {
-  loader:    { d: D(1) },
+  loader:    { m: M(1), d: D(1) },
   hero:      { m: M(4), d: D(2) },
   savedate:  { m: M(5), d: D(10) },
   ceremony:  { d: D(3) },
   reception: { d: D(13) },
-  dresscode: { m: M(9), d: D(15) },
-  entourage: { m: M(8), d: D(4) },
+  dresscode: { m: M(6), d: D(15) },
+  entourage: { m: M(7), d: D(4) },
   polaroid:  { m: M(7) },
   rsvp:      { m: M(2), d: D(5) },
   thanks:    { m: M(2), d: D(6) },
   // gallery
   g1: { m: M(1) }, g2: { d: D(7) }, g3: { m: M(6) }, g4: { d: D(8) },
   g5: { m: M(5) }, g6: { d: D(11) }, g7: { m: M(4) }, g8: { d: D(9) },
-  g9: { m: M(10) }, g10: { d: D(12) }, g11: { m: M(3) }, g12: { d: D(14) },
+  g9: { m: M(7) }, g10: { d: D(12) }, g11: { m: M(3) }, g12: { d: D(14) },
 };
 
 const out = 'public/images';
@@ -49,7 +49,7 @@ for (const [name, src] of Object.entries(MAP)) {
 }
 
 // Small prints for the opening-screen collage (c1..c12)
-const THUMBS = [M(1), D(7), M(3), D(8), M(5), D(14), M(6), M(3), D(1), M(4), D(9), M(10)];
+const THUMBS = [M(1), D(7), M(3), D(8), M(5), D(14), M(6), M(3), D(1), M(4), D(9), M(7)];
 for (const [i, file] of THUMBS.entries()) {
   const dest = path.join(out, `c${i + 1}.webp`);
   await sharp(file).rotate().resize({ width: 520, withoutEnlargement: true }).webp({ quality: 70 }).toFile(dest);

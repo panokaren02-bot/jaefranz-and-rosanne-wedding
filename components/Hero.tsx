@@ -1,10 +1,43 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useWedding, useHiddenSections } from "./WeddingProvider";
 import { weddingDate, weekdayOf } from "@/lib/date";
-import type { PhotoSlot } from "@/lib/wedding";
+import { defaultWedding, type PhotoSlot, type Wedding } from "@/lib/wedding";
 
 const SLIDE_MS = 6500;
+const MIN_SLIDES = 3; // fewer saved slides than this are topped up from the other photos on the site
+
+const key = (u?: string) => { try { return u ? decodeURI(u) : ""; } catch { return u ?? ""; } };
+
+/** The hero slideshow, always complete: the owner's slides (minus photos shown in Save the Date), each given the phone
+ *  (portrait) or computer (landscape) photo it lacks, then topped up to MIN_SLIDES — all from photos not used yet. */
+function heroSlides(w: Wedding): PhotoSlot[] {
+  const sd = w.photos.slots.savedate ?? {};
+  const taken = new Set([...(w.photos.savedateSlides ?? []), sd.m, sd.d].filter(Boolean).map(key));
+  const slides = (w.photos.heroSlides ?? [])
+    .map((s): PhotoSlot => ({ m: taken.has(key(s.m)) ? undefined : s.m, d: taken.has(key(s.d)) ? undefined : s.d }))
+    .filter((s) => s.m || s.d);
+
+  // spare photos, best first: the hero photo, the built-in slideshow, then other full-screen backgrounds
+  const slots = w.photos.slots;
+  const spare = [slots.hero, ...defaultWedding.photos.heroSlides, slots.loader, slots.invite, slots.rsvp, slots.thanks, slots.entourage, slots.dresscode];
+  const used = new Set([...taken, ...slides.flatMap((s) => [s.m, s.d]).filter(Boolean).map(key)]);
+  const next = (side: "m" | "d") => {
+    for (const p of spare) {
+      const src = p?.[side];
+      if (src && !used.has(key(src))) { used.add(key(src)); return src; }
+    }
+  };
+
+  for (const s of slides) { s.m ??= next("m"); s.d ??= next("d"); }
+  while (slides.length < MIN_SLIDES) {
+    const add = { m: next("m"), d: next("d") };
+    if (!add.m && !add.d) break;
+    slides.push(add);
+  }
+  if (!slides.length) slides.push(slots.hero ?? defaultWedding.photos.slots.hero);
+  return slides;
+}
 
 function diff(target: Date) {
   const ms = Math.max(0, target.getTime() - Date.now());
@@ -18,15 +51,14 @@ export default function Hero() {
   const [t, setT] = useState<ReturnType<typeof diff> | null>(null);
   const [play, setPlay] = useState(false);
   const [slide, setSlide] = useState(0);
+  // slides whose photo failed to load are left out (the slideshow never shows a broken image)
+  const [broken, setBroken] = useState<Set<string>>(() => new Set());
 
-  // slideshow photos, minus anything shown in Save the Date; falls back to the single hero photo
-  const key = (u?: string) => { try { return u ? decodeURI(u) : ""; } catch { return u ?? ""; } };
-  const sd = wedding.photos.slots.savedate ?? {};
-  const taken = new Set([...(wedding.photos.savedateSlides ?? []), sd.m, sd.d].filter(Boolean).map(key));
-  const slides = (wedding.photos.heroSlides ?? [])
-    .map((s): PhotoSlot => ({ m: taken.has(key(s.m)) ? undefined : s.m, d: taken.has(key(s.d)) ? undefined : s.d }))
-    .filter((s) => s.m || s.d);
-  if (!slides.length) slides.push(wedding.photos.slots.hero ?? {});
+  const all = useMemo(() => heroSlides(wedding), [wedding]);
+  const ok = all.filter((s) => !broken.has(key(s.m ?? s.d)));
+  const slides = ok.length ? ok : all.slice(0, 1);
+  const shown = slide % slides.length;
+  const onBroken = (s: PhotoSlot) => setBroken((b) => new Set(b).add(key(s.m ?? s.d)));
 
   useEffect(() => {
     const target = weddingDate(wedding);
@@ -78,16 +110,15 @@ export default function Hero() {
     <section id="home" ref={ref} className="hero" data-play={play} style={{ "--slide-ms": `${SLIDE_MS}ms` } as React.CSSProperties}>
       <div className="hero-bg">
         {slides.map((s, i) => (
-          <picture key={i} className={`hero-slide ${i === slide ? "on" : ""}`}>
+          <picture key={key(s.m ?? s.d)} className={`hero-slide ${i === shown ? "on" : ""}`}>
             {s.m && s.d && <source media="(min-width: 760px)" srcSet={s.d} />}
             <img src={s.m ?? s.d} alt={i === 0 ? `${wedding.groom} and ${wedding.bride}` : ""}
-              loading={i < 2 ? "eager" : "lazy"} decoding="async" fetchPriority={i === 0 ? "high" : "auto"} />
+              loading={i < 2 ? "eager" : "lazy"} decoding="async" fetchPriority={i === 0 ? "high" : "auto"}
+              onError={() => slides.length > 1 && onBroken(s)} />
           </picture>
         ))}
       </div>
       <div className="shade" />
-      {/* first light: warm glow + slowly turning rays rising from the bottom, where the hero fades into cream */}
-      <div className="hero-sun" aria-hidden />
 
       <div className="hero-inner">
         <p className="hero-eyebrow">We&rsquo;re getting married!</p>
@@ -125,7 +156,7 @@ export default function Hero() {
 
       {slides.length > 1 && (
         <div className="hero-dots" aria-hidden>
-          {slides.map((_, i) => <i key={i} className={i === slide ? "on" : ""} />)}
+          {slides.map((_, i) => <i key={i} className={i === shown ? "on" : ""} />)}
         </div>
       )}
     </section>
