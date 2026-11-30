@@ -440,8 +440,8 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
                 <MusicSource value={c.music ?? ""} enabled={connected} onChange={(v) => up((d) => { d.music = v; })} />
                 {c.music !== defaultWedding.music && (
                   <div className="db-music-default">
-                    <p className="db-hint">The site also comes with <b>Walong Bilyon (Wedding Version)</b>, which is too large to upload here.</p>
-                    <button className="db-btn" onClick={() => up((d) => { d.music = defaultWedding.music; })}><Icon name="music" />Use Walong Bilyon</button>
+                    <p className="db-hint">The site also comes with <b>You&apos;re Still The One (Instrumental)</b>, which is too large to upload here.</p>
+                    <button className="db-btn" onClick={() => up((d) => { d.music = defaultWedding.music; })}><Icon name="music" />Use You&apos;re Still The One</button>
                   </div>
                 )}
               </Card>
