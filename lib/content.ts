@@ -68,6 +68,19 @@ function withReminderPhotos(rem: Wedding["reminders"]): Wedding["reminders"] {
   return { ...rem, photos: rem.photos.map((src, i) => (missingLocal(src) ? defaults[i % defaults.length] : src)) };
 }
 
+/** Dress Code saved before the attire illustrations existed: the old beige motif, the old intro and groups without an
+ *  `image` field were the shipped defaults, so they give way to the current ones. Anything edited since is kept. */
+const OLD_MOTIF = "#E4D2BA|#DCC6A8|#B8936C|#B98A74|#6F5443";
+const OLD_DRESS_INTRO_START = "Attire: Semi Formal / Formal.";
+function withDressCode(content: Wedding): Wedding {
+  const def = defaultWedding;
+  const motif = content.motif?.map((c) => c.hex.toUpperCase()).join("|") === OLD_MOTIF ? def.motif : content.motif;
+  const dc = content.dressCode;
+  const intro = dc?.intro?.startsWith(OLD_DRESS_INTRO_START) ? def.dressCode.intro : dc?.intro;
+  const groups = dc?.groups?.some((g) => "image" in g) ? dc.groups : def.dressCode.groups;
+  return { ...content, motif, dressCode: { ...dc, intro, groups } };
+}
+
 // Live content = defaults (lib/wedding.ts) overlaid with what the dashboard saved to the Google Sheet.
 // Personal invites (and so the Entourage) come only from the sheet's "Invites" tab; it can be edited by hand there.
 // Cached and refreshed every 5 minutes, or immediately when the dashboard saves (revalidateTag).
@@ -80,6 +93,7 @@ export async function getContent(opts: { fresh?: boolean } = {}): Promise<Loaded
     );
     if (!res.ok) return defaultWedding;
     const content = res.content ? mergeContent(defaultWedding, res.content) : { ...defaultWedding };
+    Object.assign(content, withDressCode(content));
     content.loveStory = withStoryPhotos(content.loveStory);
     content.reminders = withReminderPhotos(content.reminders);
     content.photos = withPhotos(content.photos);

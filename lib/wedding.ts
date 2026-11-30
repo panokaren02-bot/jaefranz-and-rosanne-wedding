@@ -85,33 +85,37 @@ export const defaultWedding = {
     { time: "5:30 PM", label: "Reception", note: "Dubai Marine Beach Resort & Spa" },
   ] as { time: string; label: string; note?: string }[],
 
-  // Color motif — Rustic Romantic, warm beige
+  // Color motif — soft blues with ivory and champagne (matches the guest and entourage attire)
   motif: [
-    { name: "Sand", hex: "#E4D2BA" },
-    { name: "Warm Beige", hex: "#DCC6A8" },
-    { name: "Camel", hex: "#B8936C" },
-    { name: "Dusty Clay", hex: "#B98A74" },
-    { name: "Mocha", hex: "#6F5443" },
+    { name: "Powder Blue", hex: "#BACDEB" },
+    { name: "Dusty Blue", hex: "#7E96C2" },
+    { name: "Slate Blue", hex: "#5C729E" },
+    { name: "Champagne", hex: "#C9AE8C" },
+    { name: "Ivory", hex: "#F1E7D6" },
   ],
 
   dressCode: {
     intro:
-      "Attire: Semi Formal / Formal. To our guests, while we truly appreciate your personal style, we kindly request for you to wear semi formal/formal attire in these color shades. We can’t wait to see you!",
+      "Semi-formal to formal. We’d love for everyone to share in the colors of our day — please find your group below for the look and palette we’ve chosen. Come comfortable, come beautiful, and come ready to celebrate with us!",
+    // image: illustration shown in the group's panel (dashboard → Dress Code → Attire by group)
     groups: [
       {
-        title: "Principal Sponsors",
-        gentlemen: "Ninongs — Black suit and pants",
-        ladies: "Ninangs — Neutral color gown",
-        colors: ["#181818", "#D8C7B5", "#B9A38E"],
+        title: "The Entourage",
+        image: "/images/details/entourage.png",
+        gentlemen: "Ivory barong tagalog with black trousers and black dress shoes, finished with a white boutonnière.",
+        ladies: "Floor-length gowns in the jewel-and-sunset tone assigned to your role — from silver and champagne to navy, burgundy, rose, rust, marigold and butter yellow.",
+        colors: ["#B8B3AD", "#C9AE8C", "#2C3B66", "#7A1F2B", "#D48A8A", "#C1561F", "#EE9A3C", "#F2DC8A", "#F1E7D6", "#1B1B1B"],
+        note: "Your exact color will be sent to you personally — kindly wait for it before shopping.",
       },
       {
-        title: "Guests",
-        gentlemen: "Semi formal / formal attire in our color shades",
-        ladies: "Semi formal / formal attire in our color shades",
-        colors: ["#E4D2BA", "#DCC6A8", "#B8936C", "#B98A74", "#6F5443"],
-        note: "Please do not wear white.",
+        title: "Our Guests",
+        image: "/images/details/guest.png",
+        gentlemen: "Ivory or cream barong (long or short sleeves) with black trousers and dark dress shoes.",
+        ladies: "Long or midi dresses in soft shades of blue — powder, periwinkle, dusty or slate. Flowing fabrics are perfect.",
+        colors: ["#BACDEB", "#9DB3DC", "#7E96C2", "#5C729E", "#F2EADC", "#1C1C1C"],
+        note: "We kindly ask that you skip white and ivory gowns — those belong to the bride.",
       },
-    ],
+    ] as { title: string; image?: string; gentlemen: string; ladies: string; colors: string[]; note?: string }[],
   },
 
   // Personal letter shown when the link has ?to=<slug> (slug = full name, lowercased, dashes).
