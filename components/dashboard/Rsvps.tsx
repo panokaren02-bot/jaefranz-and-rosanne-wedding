@@ -92,8 +92,9 @@ export default function Rsvps({ children, connected, invites = [], customRoles =
     for (const k of entourage) if (!pending.has(k)) pending.set(k, { name: inv.get(k)!.name.trim(), pax: 0 });
     for (const [key, g] of pending) {
       if (replied.has(key)) continue;
-      // approved their personal invite = confirmed, even before the sheet has their RSVP row
-      const st = inv.get(key) ? statusOf(inv.get(key)!) : "pending";
+      // approved their personal invite = confirmed, even before the sheet has their RSVP row.
+      // Entourage: their role answer stays (still shown in the Entourage), but their RSVP counts as no reply until it's in the sheet
+      const st = inv.get(key) && !entourage.has(key) ? statusOf(inv.get(key)!) : "pending";
       const seats = g.pax || 1;
       const base = { submittedAt: inv.get(key)?.respondedAt ?? "", name: g.name, message: "", guestLink: "", pax: g.pax || undefined, entourage: entourage.has(key) };
       if (st === "approved") out.push({ ...base, attending: "yes", guests: seats, viaInvite: true });
