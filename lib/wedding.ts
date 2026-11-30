@@ -21,8 +21,8 @@ export const defaultWedding = {
   meta: {
     title: "Jaefranz & Rosanne · Wedding Invitation",
     description: "You’re invited! Join Jaefranz & Rosanne as they say “I do” on Thursday, January 21, 2027 at St. Mary’s Catholic Church, Dubai. Open the invitation and RSVP.",
-    // link preview shown in Messenger, Viber, WhatsApp, iMessage… (1200×630) — made from public/monogram/LinkPreview.png
-    image: "/og/jaefranz-rosanne.jpg",
+    // link preview shown in Messenger, Viber, WhatsApp, iMessage… (1200×630) — made from public/images/details/newLinkPreview.png
+    image: "/og/jaefranz-rosanne-v2.jpg",
   },
 
 

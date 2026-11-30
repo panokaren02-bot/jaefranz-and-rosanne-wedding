@@ -9,7 +9,7 @@ export const siteUrl =
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "") ||
   (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
 const abs = (u: string) => new URL(u, siteUrl).toString();
-const LEGACY_IMAGE = "/og/save-the-date.jpg";
+const LEGACY_IMAGES = ["/og/save-the-date.jpg", "/og/jaefranz-rosanne.jpg"];
 // texts the site used to ship with: a dashboard save that stored them unchanged gets the current wording
 const OLD_TITLES = ["Rosanne & Jaefranz · January 21, 2027"];
 const OLD_DESCRIPTIONS = ["You are cordially invited to celebrate the wedding of Rosanne & Jaefranz on January 21, 2027 at St. Mary's Catholic Church, Dubai."];
@@ -18,7 +18,7 @@ const OLD_DESCRIPTIONS = ["You are cordially invited to celebrate the wedding of
 export function shareMeta(w: Wedding, to?: string | null): Metadata {
   // the old template default counts as "not chosen", so an earlier dashboard save still gets the new preview
   // …and so does a saved site image that is no longer in /public (the preview would otherwise have no picture)
-  const chosen = w.meta.image && w.meta.image !== LEGACY_IMAGE && !missingLocal(w.meta.image) ? w.meta.image : "";
+  const chosen = w.meta.image && !LEGACY_IMAGES.includes(w.meta.image) && !missingLocal(w.meta.image) ? w.meta.image : "";
   const img = chosen || defaultWedding.meta.image || w.photos.slots.hero.d || w.photos.slots.hero.m;
   const couple = `${w.groom} & ${w.bride}`;
   const invite = findInvite(w, to ?? null);
