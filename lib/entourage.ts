@@ -83,6 +83,30 @@ export function slotOf(role: string, custom: CustomRole[] = []): Slot | null {
 
 /** The bride's honor attendant title chosen in the dashboard (Matron of Honor unless Maid of Honor is picked). */
 export const honorTitleOf = (w: { honorTitle?: string }): HonorTitle => (w.honorTitle === "Maid of Honor" ? "Maid of Honor" : "Matron of Honor");
+/** The plural of a role title: "Maid of Honor" → "Maids of Honor", "Best Man" → "Best Men", "Coin Bearer" → "Coin Bearers". */
+export function pluralTitle(t: string): string {
+  const m = t.match(/^(.*?)(\s+of\s+.*)$/i); // pluralize the word before "of"
+  if (m) return pluralTitle(m[1]) + m[2];
+  if (/men$/i.test(t)) return t;
+  if (/man$/i.test(t)) return t.replace(/a(n)$/i, "e$1"); // Best Man → Best Men, Groomsman → Groomsmen
+  if (/s$/i.test(t)) return t;
+  return t + "s";
+}
+// the one-person title of a group; it turns plural from two people ("Maid of Honor" → "Maids of Honor")
+const SINGULAR: Partial<Record<Group, string>> = {
+  candleSponsors: "Candle Sponsor", veilSponsors: "Veil Sponsor", cordSponsors: "Cord Sponsor", bestMan: "Best Man",
+  groomSquad: "Groomsman", brideSquad: "Bridesmaid", juniorGroomsmen: "Junior Groomsman", juniorBridesmaids: "Junior Bridesmaid",
+  bearers: "Bearer", flowerGirls: "Flower Girl",
+};
+/** A group's title for this many people (one person: singular). Groups without one (Parents, Ninong…) keep their list label. */
+export function groupTitle(group: Group, n: number, w: { honorTitle?: string }): string {
+  const one = group === "maidOfHonor" ? honorTitleOf(w) : SINGULAR[group];
+  return one ? titleFor(one, n) : GROUPS.find((g) => g.key === group)!.label;
+}
+
+/** A role heading for this many people: singular for one, plural for two or more. */
+export const titleFor = (singular: string, n: number) => (n > 1 ? pluralTitle(singular) : singular);
+
 /** A role text with "maid/matron of honor" switched to the chosen title ("Rosanne’s Matron of Honor" → "Rosanne’s Maid of Honor"). */
 export const withHonorTitle = (role: string, w: { honorTitle?: string }) => role.replace(/\b(maid|matron) of honou?r\b/i, honorTitleOf(w));
 

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { slugify, type Invite, type InviteStatus, type Wedding } from "@/lib/wedding";
-import { GROUPS, STATUS_LABEL, customRoleFrom, slotOf, statusOf } from "@/lib/entourage";
+import { STATUS_LABEL, groupTitle, customRoleFrom, slotOf, statusOf } from "@/lib/entourage";
 import { Icon } from "./icons";
 import { StatusSelect, autoNickname } from "./EntourageEditor";
 import ShareInvite, { copy, inviteUrl } from "./ShareInvite";
@@ -84,7 +84,7 @@ export default function InvitesTable({ w, savedNames, origin, roles, onChange, o
 
   const groupLabel = (role: string) => {
     const s = slot(role);
-    return s ? (s.sub ?? GROUPS.find((g) => g.key === s.group)!.label) : "Guest only";
+    return s ? (s.sub ?? groupTitle(s.group, 1, w)) : "Guest only";
   };
 
   return (

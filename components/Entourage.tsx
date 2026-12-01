@@ -2,7 +2,7 @@
 // The Entourage, laid out like the printed programme: paired roles face each other across the centre
 // (left side right-aligned, right side left-aligned), the sponsor and bearer trios sit side by side,
 // and singles are centred. Only Approved people are shown.
-import { siteEntourage, customGroups, honorTitleOf, type Group as GroupKey } from "@/lib/entourage";
+import { siteEntourage, customGroups, honorTitleOf, titleFor, type Group as GroupKey } from "@/lib/entourage";
 import { useWedding } from "./WeddingProvider";
 import Photo from "./Photo";
 
@@ -86,10 +86,12 @@ export default function Entourage() {
   const g = siteEntourage(wedding.invites, wedding.customRoles);
   if (!Object.values(g).some((l) => l.length)) return null;
   const names = (k: GroupKey) => g[k].map((m) => m.invite.name);
+  // a heading in the singular for one person, plural for more: "Maid of Honor" / "Maids of Honor"
+  const col = (singular: string, k: GroupKey): Col => ({ title: titleFor(singular, g[k].length), names: names(k) });
 
   // bearers: Bible, Ring, Coin first (in that order), then any other bearer title
   const bearerTitles = [...new Set([...BEARER_ORDER, ...g.bearers.map((m) => m.sub ?? "Bearer")])];
-  const bearers: Col[] = bearerTitles.map((t) => ({ title: t, names: g.bearers.filter((m) => (m.sub ?? "Bearer") === t).map((m) => m.invite.name) }));
+  const bearers: Col[] = bearerTitles.map((t) => ({ title: titleFor(t, g.bearers.filter((m) => (m.sub ?? "Bearer") === t).length), names: g.bearers.filter((m) => (m.sub ?? "Bearer") === t).map((m) => m.invite.name) }));
   const extra = customGroups(g.custom, wedding.customRoles).map((c) => ({ title: c.label, names: c.members.map((m) => m.invite.name) }));
   const chunks = <T,>(a: T[], n: number) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 
@@ -108,16 +110,12 @@ export default function Entourage() {
 
           <Pair left={{ title: "Parents of the Groom", names: names("parentsGroom") }} right={{ title: "Parents of the Bride", names: names("parentsBride") }} />
           <Split title="Principal Sponsors" left={names("ninongs")} right={names("ninangs")} />
-          <Trio cols={[
-            { title: "Candle Sponsors", names: names("candleSponsors") },
-            { title: "Veil Sponsors", names: names("veilSponsors") },
-            { title: "Cord Sponsors", names: names("cordSponsors") },
-          ]} />
-          <Pair left={{ title: "Best Man", names: names("bestMan") }} right={{ title: honorTitleOf(wedding), names: names("maidOfHonor") }} />
-          <Pair left={{ title: "Groomsmen", names: names("groomSquad") }} right={{ title: "Bridesmaid", names: names("brideSquad") }} />
-          <Pair left={{ title: "Junior Groomsmen", names: names("juniorGroomsmen") }} right={{ title: "Junior Bridesmaid", names: names("juniorBridesmaids") }} />
+          <Trio cols={[col("Candle Sponsor", "candleSponsors"), col("Veil Sponsor", "veilSponsors"), col("Cord Sponsor", "cordSponsors")]} />
+          <Pair left={col("Best Man", "bestMan")} right={col(honorTitleOf(wedding), "maidOfHonor")} />
+          <Pair left={col("Groomsman", "groomSquad")} right={col("Bridesmaid", "brideSquad")} />
+          <Pair left={col("Junior Groomsman", "juniorGroomsmen")} right={col("Junior Bridesmaid", "juniorBridesmaids")} />
           {chunks(bearers.filter((b) => b.names.length), 3).map((row, i) => <Trio key={`b${i}`} cols={row} />)}
-          {g.flowerGirls.length > 0 && <Single col={{ title: "Flower Girls", names: names("flowerGirls") }} />}
+          {g.flowerGirls.length > 0 && <Single col={col("Flower Girl", "flowerGirls")} />}
           {chunks(extra, 3).map((row, i) => <Trio key={`x${i}`} cols={row} />)}
         </div>
       </div>
