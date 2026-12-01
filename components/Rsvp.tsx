@@ -2,11 +2,11 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useWedding } from "./WeddingProvider";
-import { findInvite, type GuestEntry, type RsvpMode } from "@/lib/wedding";
+import { findInvite, type RsvpMode, type RsvpSearchEntry } from "@/lib/wedding";
 import Photo from "./Photo";
 import Monogram from "./Monogram";
 import { IconArrow } from "./Icons";
-import { GuestFinder, GuestTicket, PaxPicker, initials } from "./RsvpFinder";
+import { GuestFinder, GuestTicket, PaxPicker, initials, replyDate } from "./RsvpFinder";
 import { useVisualViewport } from "./useVisualViewport";
 
 type Status = "idle" | "sending" | "done" | "error";
@@ -64,7 +64,9 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
   const search = mode === "search";
   const [status, setStatus] = useState<Status>("idle");
   const [name, setName] = useState(search ? "" : defaultName);
-  const [picked, setPicked] = useState<GuestEntry | null>(null);
+  const [picked, setPicked] = useState<RsvpSearchEntry | null>(null);
+  // a message instead of an RSVP: for the Entourage (they can still RSVP) and for anyone who already confirmed
+  const [noteOnly, setNoteOnly] = useState(false);
   const [phone, setPhone] = useState("");
   const [attending, setAttending] = useState<"yes" | "no" | "">("");
   const [guests, setGuests] = useState(1);
@@ -83,8 +85,10 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
   }, [onClose, defaultName, search]);
 
   const seats = search ? picked?.pax ?? 1 : maxGuests;
-  const pick = (g: GuestEntry | null) => {
+  const confirmed = picked?.replied?.attending === "yes";
+  const pick = (g: RsvpSearchEntry | null) => {
     setPicked(g); setName(g?.name ?? ""); setGuests(g?.pax ?? 1); setAttending(""); setErr("");
+    setNoteOnly(!!g && (g.replied?.attending === "yes" || !!g.entourage));
     if (!g) setTimeout(() => first.current?.focus({ preventScroll: true }), 60);
   };
   const answer = (v: "yes" | "no") => {
@@ -94,11 +98,13 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
     else body.current?.scrollTo({ top: 0 });
   };
   // search mode reveals one question at a time: find your name → will you attend? → the details
-  const step = !search ? 0 : !picked ? 1 : !attending ? 2 : 3;
+  const step = !search ? 0 : !picked ? 1 : noteOnly ? 2 : !attending ? 2 : 3;
+  const steps = noteOnly ? ["Find your name", "Your message"] : ["Find your name", "Your answer", "Details"];
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (search && !picked) return setErr("Please search for your name and select it.");
+    if (noteOnly) return sendNote();
     if (!name.trim()) return setErr("Please enter your name.");
     if (!attending) return setErr("Please let us know if you can attend.");
     if ((attending === "yes" || phone.trim()) && !/^\+?[0-9][0-9 ()\-.]{6,19}$/.test(phone.trim())) return setErr("Please enter a valid phone number.");
@@ -118,6 +124,26 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
       if (!res.ok || !data.ok) throw new Error(data.error || `RSVP failed (${res.status})`);
       setStatus("done");
       if (msg.trim()) window.dispatchEvent(new Event("wishes-refresh"));
+    } catch (ex) {
+      console.error(ex);
+      setStatus("error");
+    }
+  }
+
+  async function sendNote() {
+    if (msg.trim().length < 3) return setErr("Please write a few words for the couple.");
+    setErr("");
+    setStatus("sending");
+    try {
+      const res = await fetch("/api/rsvp", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name.trim(), message: msg.trim(), messageOnly: true }),
+      });
+      const data = await res.json().catch(() => ({ ok: false }));
+      if ([400, 404, 409].includes(res.status)) { setStatus("idle"); return setErr(data.error || "Please check your message."); }
+      if (!res.ok || !data.ok) throw new Error(data.error || `Message failed (${res.status})`);
+      setStatus("done");
+      window.dispatchEvent(new Event("wishes-refresh"));
     } catch (ex) {
       console.error(ex);
       setStatus("error");
@@ -175,9 +201,30 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
     </>
   );
 
+  // Entourage / already confirmed: the place card, a word on why, and a message box instead of the RSVP
+  const note = picked && (
+    <div className="rm-reveal rm-note-stage">
+      <GuestTicket guest={picked} onReset={() => pick(null)} />
+      <p className="rm-note">
+        {confirmed
+          ? <>You already RSVP’d{replyDate(picked.replied?.at) ? <> on <b>{replyDate(picked.replied?.at)}</b></> : null}. Thank you! There’s no need to reply again, but we’d love a few words from you.</>
+          : <>You’re part of our <b>Entourage</b>, so your place at our celebration is already set. Instead of an RSVP, why not leave us a message?</>}
+      </p>
+      <label className="rm-field">
+        <span className="rm-label">A message for the couple</span>
+        <textarea value={msg} onChange={(e) => setMsg(e.target.value.slice(0, MAX_MSG))} rows={3} required
+          placeholder="Share a blessing, a memory or a few kind words…" />
+        <small className="rm-hint rm-count"><span>Shared on our wishes wall</span><span>{msg.length}/{MAX_MSG}</span></small>
+      </label>
+      {confirmed
+        ? <small className="rm-hint rm-note-foot">Need to change your reply? Please message the couple directly.</small>
+        : <button type="button" className="rm-link rm-note-alt" onClick={() => { setNoteOnly(false); setErr(""); }}>I’d still like to RSVP →</button>}
+    </div>
+  );
+
   return (
     <div className="rm" role="dialog" aria-modal="true" aria-labelledby="rm-title" onClick={onClose}>
-      <div className={`rm-card ${search ? "rm-card-search" : ""} ${search && !picked && status !== "done" ? "rm-card-find" : ""} ${search && attending && status !== "done" ? "rm-card-details" : ""}`} onClick={(e) => e.stopPropagation()}>
+      <div className={`rm-card ${search ? "rm-card-search" : ""} ${search && !picked && status !== "done" ? "rm-card-find" : ""} ${search && (attending || noteOnly) && status !== "done" ? "rm-card-details" : ""}`} onClick={(e) => e.stopPropagation()}>
         <span className="rm-frame" aria-hidden />
         <button className="rm-close" onClick={onClose} aria-label="Close">
           <svg viewBox="0 0 24 24" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
@@ -188,7 +235,8 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
             <div className="rm-seal"><Monogram /></div>
             <h3 className="rm-title">Thank you{name ? `, ${name.trim().split(/\s+/)[0]}` : ""}!</h3>
             <p className="rm-lead">
-              {attending === "yes"
+              {noteOnly ? "Your message is on its way to the couple. It means so much to us."
+                : attending === "yes"
                 ? search ? `${guests === 1 ? "Your seat is" : `${guests} seats are`} confirmed. We can’t wait to celebrate with you.` : "Your seat is saved. We can’t wait to celebrate with you."
                 : "You’ll be missed. Thank you for letting us know."}
             </p>
@@ -203,7 +251,7 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
               <p className="rm-eyebrow">Kindly reply by {deadline}</p>
               {search ? (
                 <ol className="rm-steps" aria-label="Steps">
-                  {["Find your name", "Your answer", "Details"].map((t, i) => (
+                  {steps.map((t, i) => (
                     <li key={t} className={step > i + 1 ? "done" : step === i + 1 ? "on" : ""} aria-current={step === i + 1 ? "step" : undefined}>
                       <span>{step > i + 1 ? "✓" : i + 1}</span><em>{t}</em>
                     </li>
@@ -220,10 +268,13 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
               {search ? (
                 !picked ? <GuestFinder inputRef={first} onPick={pick} /> : (
                   <div className="rm-stage" key={picked.name}>
-                    {!attending ? (
+                    {noteOnly ? note : !attending ? (
                       <>
                         <GuestTicket guest={picked} onReset={() => pick(null)} />
                         {choices}
+                        {picked.entourage && (
+                          <button type="button" className="rm-link rm-note-alt" onClick={() => { setNoteOnly(true); setErr(""); }}>Just leave a message instead →</button>
+                        )}
                       </>
                     ) : (
                       <div className="rm-reveal" key={attending}>
@@ -259,10 +310,10 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
               )}
 
               {err && <p className="rm-err" role="alert">{err}</p>}
-              {status === "error" && <p className="rm-err" role="alert">Sorry, we couldn&apos;t send your RSVP. Please try again or message the couple directly.</p>}
+              {status === "error" && <p className="rm-err" role="alert">Sorry, we couldn&apos;t send your {noteOnly ? "message" : "RSVP"}. Please try again or message the couple directly.</p>}
             </div>
 
-            {search && picked && !attending && (
+            {search && picked && !attending && !noteOnly && (
               <footer className="rm-foot rm-foot-hint" aria-hidden>
                 <span className="rm-sprig">
                   <svg viewBox="0 0 64 12"><path d="M0 6h24M40 6h24" /><path d="M32 1c-3 2-4 4-4 5s1 3 4 5c3-2 4-4 4-5s-1-3-4-5z" /></svg>
@@ -270,10 +321,10 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
                 <small>Tap your answer to continue</small>
               </footer>
             )}
-            {(!search || attending) && (
+            {(!search || attending || noteOnly) && (
               <footer className="rm-foot">
                 <button className="rm-submit" disabled={status === "sending"}>
-                  {status === "sending" ? "Sending…" : !search ? "Send RSVP" : attending === "yes" ? (guests > 1 ? `Confirm ${guests} seats` : "Confirm my seat") : "Send my regrets"}
+                  {status === "sending" ? "Sending…" : noteOnly ? "Send my message" : !search ? "Send RSVP" : attending === "yes" ? (guests > 1 ? `Confirm ${guests} seats` : "Confirm my seat") : "Send my regrets"}
                 </button>
               </footer>
             )}

@@ -7,7 +7,7 @@ import { ConfirmDialog, EditGuestDialog, EditReplyDialog, type ReplyDraft } from
 
 export type Row = { row?: number; submittedAt: string; name: string; attending: string; guests: number; phone?: string; message: string; guestLink: string };
 /** One line of the table: a reply from the sheet, or (search mode) a guest-list name that hasn't replied. */
-export type Line = Row & { pax?: number; waiting?: boolean; viaInvite?: boolean; entourage?: boolean };
+export type Line = Row & { pax?: number; waiting?: boolean; viaInvite?: boolean; entourage?: boolean; role?: string };
 
 const time = (s: string) => { const t = Date.parse(s); return Number.isNaN(t) ? 0 : t; };
 const when = (s: string) => time(s) ? new Date(s).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "—";
@@ -108,7 +108,7 @@ export default function ReplyRow({ l, n, table, onTable, hidden, onToggleHidden,
       <td className="db-rs-n">{n}</td>
       <td className="db-rs-name" title={[l.guestLink && `Personal invite: ${l.guestLink}`, l.row && `Sheet row ${l.row}`].filter(Boolean).join(" · ")}>
         <span className="db-rs-nm">{l.name || <em>(no name)</em>}</span>
-        {l.entourage ? <span className="db-rs-tag db-rs-tag-ent" title="Entourage: counted separately from guests">entourage</span>
+        {l.entourage ? <span className="db-rs-tag db-rs-tag-ent" title={`Entourage${l.role ? ` · ${l.role}` : ""}: counted separately from guests. They can still find their name in the RSVP form, where they’re asked to leave a message instead.`}>entourage</span>
           : (l.guestLink || l.viaInvite) && <span className="db-rs-tag" title={l.viaInvite ? "Answered their personal invite" : undefined}>invite</span>}
         {!!l.message?.trim() && (
           <>

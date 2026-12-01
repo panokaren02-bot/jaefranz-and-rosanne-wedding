@@ -1143,6 +1143,18 @@ h1, h2, h3, h4, p { margin: 0; }
 .rt-text small { font-size: .6rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--olive-dark); }
 .rt-text strong { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: 1.45rem; line-height: 1.15; color: var(--brown); }
 .rt-text span { font-size: .8rem; line-height: 1.4; color: #6b625b; }
+.rt-text .rt-was { margin-top: 4px; font-style: italic; color: var(--olive-dark); }
+.rt-done .rt-seal { background: #7d8b62; font-family: var(--font-body); font-size: 1.4rem; }
+.rt-ent .rt-seal { background: linear-gradient(135deg, var(--gold), var(--olive-dark)); }
+.rf-seat.is-done { color: #6f7d55; }
+.rf-seat.is-ent { color: var(--olive-dark); }
+/* Entourage / already RSVP'd: a word on why, then a message box instead of the RSVP */
+.rm-note-stage { display: grid; gap: 14px; }
+.rm-note { margin: 0; padding: 12px 14px; border-radius: 12px; background: rgba(201, 171, 134, .12); border-left: 3px solid var(--olive);
+  font-size: .88rem; line-height: 1.55; color: var(--ink-soft); text-align: left; }
+.rm-note b { color: var(--brown); font-weight: 600; }
+.rm-note-foot { text-align: center; }
+.rm-note-alt { justify-self: center; margin-top: 0; font-size: .9rem; }
 .rt-reset { position: relative; align-self: flex-start; flex-shrink: 0; border: 0; background: none; padding: 2px 0; font-family: var(--font-display); font-style: italic; font-size: .85rem; color: var(--olive-dark); border-bottom: 1px solid rgba(140, 111, 82, .4); cursor: pointer; }
 .rm-choices-big { gap: 10px; }
 .rm-choices-big .rm-choice { flex-direction: column; gap: 4px; padding: 16px 8px 14px; border-radius: 16px; white-space: normal; text-align: center; }

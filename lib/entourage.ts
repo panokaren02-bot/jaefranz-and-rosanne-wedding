@@ -30,6 +30,10 @@ export const GROUPS: { key: Group; label: string; add: string }[] = [
   { key: "custom", label: "Other roles", add: "Add person" },
 ];
 
+// The Entourage is being asked to RSVP again: their sheet replies from before this moment (incl. the "yes" written
+// when they accepted their role) count as no reply. They stay in the Entourage. Move this to reset again.
+export const ENTOURAGE_RSVP_FROM = Date.parse("2026-12-01T01:00:00+08:00");
+
 export const STATUS_LABEL: Record<InviteStatus, string> = { pending: "Pending", approved: "Approved", declined: "Declined" };
 export const statusOf = (i: Pick<Invite, "status">): InviteStatus => {
   const v = String(i.status ?? "").trim().toLowerCase();

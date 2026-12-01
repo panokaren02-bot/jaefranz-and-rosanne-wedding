@@ -5,7 +5,7 @@ import { getContent } from "./content";
 export const WISHES_TAG = "wishes";
 export type Wish = { id: string; name: string; message: string };
 
-type Row = { submittedAt: string; name: string; message: string; attending?: string; guests?: number };
+export type Row = { row?: number; submittedAt: string; name: string; message: string; attending?: string; guests?: number; phone?: string; guestLink?: string };
 
 // RSVP rows are read with the admin secret on the server; only first name + initial and the message leave it.
 export const loadRows = unstable_cache(

@@ -1,12 +1,17 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import type { GuestEntry } from "@/lib/wedding";
+import type { RsvpSearchEntry } from "@/lib/wedding";
 
 const MIN = 1;
 const letters = (s: string) => s.replace(/[^\p{L}\p{N}]/gu, "").length;
 export const initials = (name: string) => {
   const p = name.trim().split(/\s+/).filter(Boolean);
   return ((p[0]?.[0] ?? "") + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase();
+};
+/** "2026-11-28T…" → "November 28, 2026" ("" when there's no date). */
+export const replyDate = (at?: string) => {
+  const t = Date.parse(at ?? "");
+  return Number.isNaN(t) ? "" : new Date(t).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 };
 const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
@@ -25,15 +30,15 @@ function Highlight({ name, query }: { name: string; query: string }) {
 }
 
 /** Step 1 (search mode): type part of your name, pick it from live suggestions. */
-export function GuestFinder({ inputRef, onPick }: { inputRef: React.RefObject<HTMLInputElement | null>; onPick: (g: GuestEntry) => void }) {
+export function GuestFinder({ inputRef, onPick }: { inputRef: React.RefObject<HTMLInputElement | null>; onPick: (g: RsvpSearchEntry) => void }) {
   const [q, setQ] = useState("");
-  const [res, setRes] = useState<{ matches: GuestEntry[]; suggestions: GuestEntry[] } | null>(null);
+  const [res, setRes] = useState<{ matches: RsvpSearchEntry[]; suggestions: RsvpSearchEntry[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [active, setActive] = useState(0);
   const listId = useId();
   const reqId = useRef(0);
-  const cache = useRef(new Map<string, { matches: GuestEntry[]; suggestions: GuestEntry[] }>());
+  const cache = useRef(new Map<string, { matches: RsvpSearchEntry[]; suggestions: RsvpSearchEntry[] }>());
 
   useEffect(() => {
     const term = q.trim();
@@ -119,7 +124,9 @@ export function GuestFinder({ inputRef, onPick }: { inputRef: React.RefObject<HT
                           className={i === active ? "on" : ""} onMouseEnter={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => onPick(g)}>
                           <span className="rf-ini" aria-hidden>{initials(g.name)}</span>
                           <span className="rf-name">{res.matches.length ? <Highlight name={g.name} query={q} /> : g.name}</span>
-                          <span className="rf-seat">{g.pax} {g.pax === 1 ? "seat" : "seats"}</span>
+                          <span className={`rf-seat ${g.replied?.attending === "yes" ? "is-done" : g.entourage ? "is-ent" : ""}`}>
+                            {g.replied?.attending === "yes" ? "✓ Replied" : g.entourage ? "Entourage" : `${g.pax} ${g.pax === 1 ? "seat" : "seats"}`}
+                          </span>
                         </button>
                       </li>
                     ))}
@@ -140,16 +147,25 @@ export function GuestFinder({ inputRef, onPick }: { inputRef: React.RefObject<HT
   );
 }
 
-/** Step 2 header: the found guest, shown like a place card. */
-export function GuestTicket({ guest, onReset }: { guest: GuestEntry; onReset: () => void }) {
+/** Step 2 header: the found guest, shown like a place card — with their Entourage role or earlier reply. */
+export function GuestTicket({ guest, onReset }: { guest: RsvpSearchEntry; onReset: () => void }) {
   const first = guest.name.trim().split(/\s+/)[0];
+  const r = guest.replied, date = replyDate(r?.at);
+  const seats = (n: number) => `${n} ${n === 1 ? "seat" : "seats"}`;
   return (
-    <div className="rt">
-      <span className="rt-seal" aria-hidden>{initials(guest.name)}</span>
+    <div className={`rt ${r?.attending === "yes" ? "rt-done" : guest.entourage ? "rt-ent" : ""}`}>
+      <span className="rt-seal" aria-hidden>{r?.attending === "yes" ? "✓" : initials(guest.name)}</span>
       <div className="rt-text">
-        <small>We found you</small>
+        <small>{r?.attending === "yes" ? "Already RSVP’d" : guest.entourage ? "Part of our Entourage" : "We found you"}</small>
         <strong>Hello, {first}!</strong>
-        <span>{guest.name} · {guest.pax} {guest.pax === 1 ? "seat" : "seats"} reserved in your honor</span>
+        {r?.attending === "yes" ? (
+          <span>{guest.name} · RSVP’d{date ? ` on ${date}` : ""}{!guest.entourage && r.guests > 0 ? ` · ${seats(r.guests)} confirmed` : ""}</span>
+        ) : guest.entourage ? (
+          <span>{guest.name} · {guest.entourage}</span>
+        ) : (
+          <span>{guest.name} · {seats(guest.pax)} reserved in your honor</span>
+        )}
+        {r?.attending === "no" && <span className="rt-was">You sent your regrets{date ? ` on ${date}` : ""}. Changed your mind? You can reply again.</span>}
       </div>
       <button type="button" className="rt-reset" onClick={onReset}>Not you?</button>
     </div>

@@ -1,35 +1,60 @@
 import { getContent } from "./content";
-import { slotOf, statusOf } from "./entourage";
-import { loadRows } from "./wishes";
-import { slugify, type GuestEntry, type Wedding } from "./wedding";
+import { ENTOURAGE_RSVP_FROM, slotOf, statusOf, withHonorTitle } from "./entourage";
+import { loadRows, type Row } from "./wishes";
+import { slugify, type GuestEntry, type RsvpSearchEntry, type Wedding } from "./wedding";
+
+const entourageInvites = (content: Wedding) => (content.invites ?? []).filter((i) => i.name.trim() && slotOf(i.role, content.customRoles));
 
 /** Entourage members (personal invites with an entourage role). */
-export const entourageKeys = (content: Wedding) =>
-  new Set((content.invites ?? []).filter((i) => i.name.trim() && slotOf(i.role, content.customRoles)).map((i) => slugify(i.name)));
+export const entourageKeys = (content: Wedding) => new Set(entourageInvites(content).map((i) => slugify(i.name)));
 
 /** The Entourage as RSVP-search entries (one seat each): they can find their name and leave a message too. */
-const entourageEntries = (content: Wedding): GuestEntry[] =>
-  (content.invites ?? []).filter((i) => i.name.trim() && slotOf(i.role, content.customRoles)).map((i) => ({ name: i.name.trim(), pax: 1 }));
+const entourageEntries = (content: Wedding): GuestEntry[] => entourageInvites(content).map((i) => ({ name: i.name.trim(), pax: 1 }));
 
 /** Guest list + Entourage, one entry per name (a guest-list entry wins). */
 const searchable = (content: Wedding) => cleanGuestList([...cleanGuestList(content.rsvp.guestList), ...entourageEntries(content)]);
 
+const answer = (v: unknown): "yes" | "no" | "" => {
+  const t = String(v ?? "").trim();
+  return /^(y|yes|attending|accept)/i.test(t) ? "yes" : /^(n|no|not|decline)/i.test(t) ? "no" : "";
+};
+const time = (s: string) => { const t = Date.parse(s); return Number.isNaN(t) ? 0 : t; };
+
+/** A name's current reply: its newest yes/no row in the RSVP sheet, else an approved/declined personal invite. */
+export type Reply = { attending: "yes" | "no"; at: string; guests: number; row?: Row };
+
 /**
- * Names that already confirmed they're coming: an "attending" row in the RSVP sheet, or an approved
- * personal invite. They drop out of the RSVP search. An Entourage member's approved invite doesn't
- * count here, so they can still RSVP once (and leave a message).
+ * Everyone's current reply, by name. The newest row per name wins, so someone who said yes and later declined
+ * can reply again. An Entourage member's rows from before ENTOURAGE_RSVP_FROM and their role answer don't count:
+ * they're asked to RSVP (or leave a message) once more.
  */
-async function confirmedKeys(content: Wedding): Promise<Set<string>> {
-  const out = new Set<string>();
+async function replies(content: Wedding): Promise<Map<string, Reply>> {
+  const out = new Map<string, Reply>();
   const ent = entourageKeys(content);
-  for (const i of content.invites ?? []) { const k = slugify(i.name); if (statusOf(i) === "approved" && !ent.has(k)) out.add(k); }
+  for (const i of content.invites ?? []) {
+    const k = slugify(i.name), st = statusOf(i);
+    if (k && !ent.has(k) && st !== "pending") out.set(k, { attending: st === "approved" ? "yes" : "no", at: i.respondedAt ?? "", guests: 1 });
+  }
   try {
-    // newest row per name wins, so someone who said yes and later declined can be found again
-    const latest = new Map<string, string>();
-    for (const r of await loadRows()) { const k = slugify(String(r.name ?? "")); if (k) latest.set(k, String(r.attending ?? "")); }
-    for (const [k, a] of latest) { if (/^(y|yes|attending|accept)/i.test(a)) out.add(k); else if (/^(n|no|not|decline)/i.test(a)) out.delete(k); }
+    for (const r of await loadRows()) {
+      const k = slugify(String(r.name ?? "")), a = answer(r.attending);
+      if (!k || !a || (ent.has(k) && time(String(r.submittedAt)) < ENTOURAGE_RSVP_FROM)) continue;
+      out.set(k, { attending: a, at: String(r.submittedAt ?? ""), guests: Number(r.guests) || 0, row: r });
+    }
   } catch (e) { console.error("Could not read RSVP rows for the search", e); }
   return out;
+}
+
+/** The invite's role, as it was asked ("our Ninong", "Jaefranz’s Best Man"). */
+const roleOf = (content: Wedding, key: string) => {
+  const inv = entourageInvites(content).find((i) => slugify(i.name) === key);
+  return inv ? withHonorTitle(inv.role.trim(), content) || "part of our Entourage" : undefined;
+};
+
+/** A searchable name with what the RSVP form shows about it: their Entourage role and when they replied. */
+function describe(content: Wedding, done: Map<string, Reply>, g: GuestEntry): RsvpSearchEntry {
+  const k = slugify(g.name), r = done.get(k), role = roleOf(content, k);
+  return { ...g, ...(role ? { entourage: role } : {}), ...(r ? { replied: { attending: r.attending, at: r.at, guests: r.guests } } : {}) };
 }
 
 const words = (s: string) => slugify(s).split("-").filter(Boolean);
@@ -88,28 +113,33 @@ export function fuzzyScore(typed: string[], name: string): number | null {
  * Public RSVP search: every word typed must start one of the name's words (suggestions from the first letter),
  * and at most 6 matches come back — enough to find yourself, not to read the guest list.
  * With no match, up to 3 close spellings come back as suggestions ("Did you mean…?").
+ * Everyone stays searchable: names that already replied (and the Entourage) come back with that noted.
  */
-export async function searchGuests(query: string): Promise<{ matches: GuestEntry[]; suggestions: GuestEntry[] }> {
+export async function searchGuests(query: string): Promise<{ matches: RsvpSearchEntry[]; suggestions: RsvpSearchEntry[] }> {
   const q = words(query.slice(0, 80));
   if (!q.length) return { matches: [], suggestions: [] };
   const content = await getContent();
-  const done = await confirmedKeys(content);
-  const list = searchable(content).filter((g) => !done.has(slugify(g.name)));
-  const matches = list.filter((g) => prefixMatch(q, g.name)).slice(0, 6);
-  if (matches.length) return { matches, suggestions: [] };
-  const suggestions = list
+  const list = searchable(content);
+  let found = list.filter((g) => prefixMatch(q, g.name)).slice(0, 6);
+  const isMatch = found.length > 0;
+  if (!isMatch) found = list
     .map((g) => ({ g, total: fuzzyScore(q, g.name) }))
     .filter((x): x is { g: GuestEntry; total: number } => x.total !== null)
     .sort((a, b) => a.total - b.total)
     .slice(0, 3)
     .map((x) => x.g);
-  return { matches: [], suggestions };
+  if (!found.length) return { matches: [], suggestions: [] };
+  const done = await replies(content);
+  const out = found.map((g) => describe(content, done, g));
+  return isMatch ? { matches: out, suggestions: [] } : { matches: [], suggestions: out };
 }
 
-/** The encoded entry for this exact name, if any, and whether they already confirmed. */
-export async function guestByName(name: string): Promise<(GuestEntry & { confirmed: boolean }) | undefined> {
+/** The encoded entry for this exact name, if any, with its Entourage role and current reply. */
+export async function guestByName(name: string): Promise<(RsvpSearchEntry & { reply?: Reply }) | undefined> {
   const key = slugify(name);
   const content = await getContent();
   const entry = searchable(content).find((g) => slugify(g.name) === key);
-  return entry && { ...entry, confirmed: (await confirmedKeys(content)).has(key) };
+  if (!entry) return undefined;
+  const done = await replies(content);
+  return { ...describe(content, done, entry), reply: done.get(key) };
 }
