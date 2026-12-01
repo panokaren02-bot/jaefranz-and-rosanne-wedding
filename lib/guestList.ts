@@ -1,3 +1,4 @@
+import { scriptPost } from "./appsScript";
 import { getContent } from "./content";
 import { ENTOURAGE_RSVP_FROM, slotOf, statusOf, withHonorTitle } from "./entourage";
 import { loadRows, type Row } from "./wishes";
@@ -51,10 +52,11 @@ const roleOf = (content: Wedding, key: string) => {
   return inv ? withHonorTitle(inv.role.trim(), content) || "part of our Entourage" : undefined;
 };
 
-/** A searchable name with what the RSVP form shows about it: their Entourage role and when they replied. */
+/** A searchable name with what the RSVP form shows about it: their Entourage role (and whether they accepted it) and when they replied. */
 function describe(content: Wedding, done: Map<string, Reply>, g: GuestEntry): RsvpSearchEntry {
   const k = slugify(g.name), r = done.get(k), role = roleOf(content, k);
-  return { ...g, ...(role ? { entourage: role } : {}), ...(r ? { replied: { attending: r.attending, at: r.at, guests: r.guests } } : {}) };
+  const accepted = role ? entourageInvites(content).some((i) => slugify(i.name) === k && statusOf(i) === "approved") : false;
+  return { ...g, ...(role ? { entourage: role, roleConfirmed: accepted } : {}), ...(r ? { replied: { attending: r.attending, at: r.at, guests: r.guests } } : {}) };
 }
 
 const words = (s: string) => slugify(s).split("-").filter(Boolean);
@@ -135,6 +137,14 @@ export async function searchGuests(query: string): Promise<{ matches: RsvpSearch
 }
 
 /** The encoded entry for this exact name, if any, with its Entourage role and current reply. */
+/** Fresh from the sheet (not the cached copy): this name's newest yes/no row that counts as a current reply. */
+export async function currentRow(name: string): Promise<Row | undefined> {
+  const res = await scriptPost("rsvps");
+  const rows = res.ok && Array.isArray(res.rows) ? (res.rows as Row[]) : [];
+  const key = slugify(name), content = await getContent(), ent = entourageKeys(content).has(key);
+  return rows.filter((r) => slugify(String(r.name ?? "")) === key && answer(r.attending) && (!ent || time(String(r.submittedAt)) >= ENTOURAGE_RSVP_FROM)).pop();
+}
+
 export async function guestByName(name: string): Promise<(RsvpSearchEntry & { reply?: Reply }) | undefined> {
   const key = slugify(name);
   const content = await getContent();

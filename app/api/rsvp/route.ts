@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { scriptPost } from "@/lib/appsScript";
-import { getContent } from "@/lib/content";
+import { CONTENT_TAG, getContent } from "@/lib/content";
 import { WISHES_TAG } from "@/lib/wishes";
-import { guestByName, searchGuests } from "@/lib/guestList";
+import { currentRow, guestByName, searchGuests } from "@/lib/guestList";
+import { slugify } from "@/lib/wedding";
 
 // Public RSVP search (search mode): GET /api/rsvp?q=<name>  →  { ok, matches: [{ name, pax }], suggestions: [...] }
 export async function GET(req: Request) {
@@ -22,6 +23,8 @@ const PHONE = /^\+?[0-9][0-9 ()\-.]{6,19}$/;
 //   { name, attending, guests, phone, message, guestLink }  an RSVP
 //   { name, message, messageOnly: true }                     (search mode) a message for the couple from someone who
 //                                                            already replied, or from the Entourage, instead of an RSVP
+//   { name, message?, confirmRole: true }                    (search mode) an Entourage member accepts their role: their
+//                                                            personal invite is Approved and they're RSVP'd as attending
 export async function POST(req: Request) {
   const b = await req.json().catch(() => null);
   if (!b || typeof b !== "object") return NextResponse.json({ ok: false, error: "Invalid RSVP." }, { status: 400 });
@@ -30,6 +33,7 @@ export async function POST(req: Request) {
   let name = clip(b.name, 120).trim();
   const message = clip(b.message, 1000).trim();
   if (b.messageOnly === true) return leaveMessage(name, message, bad);
+  if (b.confirmRole === true) return confirmRole(name, message, bad);
 
   const attending = b.attending === "yes" ? "yes" : b.attending === "no" ? "no" : "";
   if (!name || !attending) return bad("Name and attendance are required.");
@@ -97,4 +101,40 @@ async function leaveMessage(name: string, message: string, bad: (e: string, s?: 
   }
   if (res.ok) revalidateTag(WISHES_TAG);
   return NextResponse.json({ ok: res.ok, error: res.ok ? undefined : "We couldn’t send your message. Please try again." }, { status: res.ok ? 200 : 502 });
+}
+
+/**
+ * An Entourage member accepts their role from the RSVP form. Same as "Yes" on their personal invite: the invite
+ * turns Approved (they appear in the Entourage). Their RSVP is then made sure of: a current "attending" row
+ * (1 seat) with their message, if they left one.
+ */
+async function confirmRole(name: string, message: string, bad: (e: string, s?: number) => NextResponse) {
+  if (!name) return bad("Please search for your name and select it.");
+  if (message && message.length < 3) return bad("Please write a few more words, or leave the message empty.");
+  const content = await getContent();
+  if (content.rsvp.mode !== "search") return bad("Please answer through your personal invitation.");
+  const entry = await guestByName(name);
+  if (!entry?.entourage) return bad("We couldn’t find your name in the Entourage. Please message the couple.", 404);
+
+  const res = await scriptPost("respond", { to: slugify(entry.name), answer: "approved" });
+  if (!res.ok) return NextResponse.json({ ok: false, error: "We couldn’t confirm your place. Please try again." }, { status: res.error === "Invite not found" ? 404 : 502 });
+  revalidateTag(CONTENT_TAG); // they show in the site's Entourage right away
+
+  // accepting adds an RSVP row, unless an older one was already there: make sure a current one holds the yes (+ message)
+  try {
+    const row = await currentRow(entry.name);
+    if (row?.row && row.row >= 2 && /^y/i.test(String(row.attending))) {
+      if (message) {
+        const before = String(row.message ?? "").trim();
+        await scriptPost("updateRsvp", {
+          row: row.row, expectName: row.name, name: row.name, attending: "yes", guests: Math.max(1, Number(row.guests) || 1),
+          phone: String(row.phone ?? ""), message: (before ? `${before}\n\n${message}` : message).slice(0, 1000),
+        });
+      }
+    } else {
+      await scriptPost("rsvp", { name: entry.name, attending: "yes", guests: 1, phone: "", message, guestLink: "", submittedAt: new Date().toISOString() });
+    }
+  } catch (e) { console.error("Role confirmed, but the RSVP row could not be checked", e); }
+  revalidateTag(WISHES_TAG);
+  return NextResponse.json({ ok: true, respondedAt: res.respondedAt });
 }

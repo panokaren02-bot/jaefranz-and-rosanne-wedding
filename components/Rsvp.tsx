@@ -86,6 +86,8 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
 
   const seats = search ? picked?.pax ?? 1 : maxGuests;
   const confirmed = picked?.replied?.attending === "yes";
+  // an Entourage member who hasn't accepted their role yet: confirming here also answers their personal invite
+  const acceptRole = !!picked?.entourage && !picked.roleConfirmed && !confirmed;
   const pick = (g: RsvpSearchEntry | null) => {
     setPicked(g); setName(g?.name ?? ""); setGuests(g?.pax ?? 1); setAttending(""); setErr("");
     setNoteOnly(!!g && (g.replied?.attending === "yes" || !!g.entourage));
@@ -99,7 +101,7 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
   };
   // search mode reveals one question at a time: find your name → will you attend? → the details
   const step = !search ? 0 : !picked ? 1 : noteOnly ? 2 : !attending ? 2 : 3;
-  const steps = noteOnly ? ["Find your name", "Your message"] : ["Find your name", "Your answer", "Details"];
+  const steps = noteOnly ? ["Find your name", acceptRole ? "Confirm your place" : "Your message"] : ["Find your name", "Your answer", "Details"];
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -131,19 +133,20 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
   }
 
   async function sendNote() {
-    if (msg.trim().length < 3) return setErr("Please write a few words for the couple.");
+    if (acceptRole ? msg.trim().length > 0 && msg.trim().length < 3 : msg.trim().length < 3)
+      return setErr(acceptRole ? "Please write a few more words, or leave the message empty." : "Please write a few words for the couple.");
     setErr("");
     setStatus("sending");
     try {
       const res = await fetch("/api/rsvp", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), message: msg.trim(), messageOnly: true }),
+        body: JSON.stringify({ name: name.trim(), message: msg.trim(), ...(acceptRole ? { confirmRole: true } : { messageOnly: true }) }),
       });
       const data = await res.json().catch(() => ({ ok: false }));
       if ([400, 404, 409].includes(res.status)) { setStatus("idle"); return setErr(data.error || "Please check your message."); }
       if (!res.ok || !data.ok) throw new Error(data.error || `Message failed (${res.status})`);
       setStatus("done");
-      window.dispatchEvent(new Event("wishes-refresh"));
+      if (msg.trim()) window.dispatchEvent(new Event("wishes-refresh"));
     } catch (ex) {
       console.error(ex);
       setStatus("error");
@@ -208,11 +211,13 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
       <p className="rm-note">
         {confirmed
           ? <>You already RSVP’d{replyDate(picked.replied?.at) ? <> on <b>{replyDate(picked.replied?.at)}</b></> : null}. Thank you! There’s no need to reply again, but we’d love a few words from you.</>
-          : <>You’re part of our <b>Entourage</b>, so your place at our celebration is already set. Instead of an RSVP, why not leave us a message?</>}
+          : acceptRole
+            ? <>You’re invited to be part of our <b>Entourage</b> as <b>{picked.entourage}</b>. Will you stand with us? Confirm your place below, and it also answers your personal invitation. A message for us is welcome too.</>
+            : <>You’re part of our <b>Entourage</b>, so your place at our celebration is already set. Instead of an RSVP, why not leave us a message?</>}
       </p>
       <label className="rm-field">
-        <span className="rm-label">A message for the couple</span>
-        <textarea value={msg} onChange={(e) => setMsg(e.target.value.slice(0, MAX_MSG))} rows={3} required
+        <span className="rm-label">A message for the couple {acceptRole && <em>(optional)</em>}</span>
+        <textarea value={msg} onChange={(e) => setMsg(e.target.value.slice(0, MAX_MSG))} rows={3} required={!acceptRole}
           placeholder="Share a blessing, a memory or a few kind words…" />
         <small className="rm-hint rm-count"><span>Shared on our wishes wall</span><span>{msg.length}/{MAX_MSG}</span></small>
       </label>
@@ -235,7 +240,8 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
             <div className="rm-seal"><Monogram /></div>
             <h3 className="rm-title">Thank you{name ? `, ${name.trim().split(/\s+/)[0]}` : ""}!</h3>
             <p className="rm-lead">
-              {noteOnly ? "Your message is on its way to the couple. It means so much to us."
+              {noteOnly && acceptRole ? `Your place as ${picked?.entourage} is confirmed, and your seat is saved. We’re so happy to have you with us!`
+                : noteOnly ? "Your message is on its way to the couple. It means so much to us."
                 : attending === "yes"
                 ? search ? `${guests === 1 ? "Your seat is" : `${guests} seats are`} confirmed. We can’t wait to celebrate with you.` : "Your seat is saved. We can’t wait to celebrate with you."
                 : "You’ll be missed. Thank you for letting us know."}
@@ -310,7 +316,7 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
               )}
 
               {err && <p className="rm-err" role="alert">{err}</p>}
-              {status === "error" && <p className="rm-err" role="alert">Sorry, we couldn&apos;t send your {noteOnly ? "message" : "RSVP"}. Please try again or message the couple directly.</p>}
+              {status === "error" && <p className="rm-err" role="alert">Sorry, we couldn&apos;t {noteOnly && acceptRole ? "confirm your place" : `send your ${noteOnly ? "message" : "RSVP"}`}. Please try again or message the couple directly.</p>}
             </div>
 
             {search && picked && !attending && !noteOnly && (
@@ -324,7 +330,7 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
             {(!search || attending || noteOnly) && (
               <footer className="rm-foot">
                 <button className="rm-submit" disabled={status === "sending"}>
-                  {status === "sending" ? "Sending…" : noteOnly ? "Send my message" : !search ? "Send RSVP" : attending === "yes" ? (guests > 1 ? `Confirm ${guests} seats` : "Confirm my seat") : "Send my regrets"}
+                  {status === "sending" ? "Sending…" : noteOnly ? (acceptRole ? "Yes, I’ll be there!" : "Send my message") : !search ? "Send RSVP" : attending === "yes" ? (guests > 1 ? `Confirm ${guests} seats` : "Confirm my seat") : "Send my regrets"}
                 </button>
               </footer>
             )}

@@ -156,7 +156,7 @@ export function GuestTicket({ guest, onReset }: { guest: RsvpSearchEntry; onRese
     <div className={`rt ${r?.attending === "yes" ? "rt-done" : guest.entourage ? "rt-ent" : ""}`}>
       <span className="rt-seal" aria-hidden>{r?.attending === "yes" ? "✓" : initials(guest.name)}</span>
       <div className="rt-text">
-        <small>{r?.attending === "yes" ? "Already RSVP’d" : guest.entourage ? "Part of our Entourage" : "We found you"}</small>
+        <small>{r?.attending === "yes" ? "Already RSVP’d" : guest.entourage ? (guest.roleConfirmed ? "Part of our Entourage" : "Invited to our Entourage") : "We found you"}</small>
         <strong>Hello, {first}!</strong>
         {r?.attending === "yes" ? (
           <span>{guest.name} · RSVP’d{date ? ` on ${date}` : ""}{!guest.entourage && r.guests > 0 ? ` · ${seats(r.guests)} confirmed` : ""}</span>

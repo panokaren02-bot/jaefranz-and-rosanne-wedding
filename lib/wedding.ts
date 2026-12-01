@@ -348,7 +348,7 @@ export type RsvpMode = "input" | "search";
 /** A name the couple encoded for the RSVP search, with the number of seats reserved for them. */
 export type GuestEntry = { name: string; pax: number };
 /** A name found by the public RSVP search: its Entourage role (if any) and its current reply (if any). */
-export type RsvpSearchEntry = GuestEntry & { entourage?: string; replied?: { attending: "yes" | "no"; at: string; guests: number } };
+export type RsvpSearchEntry = GuestEntry & { entourage?: string; roleConfirmed?: boolean; replied?: { attending: "yes" | "no"; at: string; guests: number } };
 export type InviteStatus = "pending" | "approved" | "declined";
 export type CustomRole = { label: string; ask: string };
 export type HonorTitle = "Maid of Honor" | "Matron of Honor";
