@@ -70,17 +70,21 @@ export default function IntroScene({ stage, guest, onOpen }: { stage: Stage; gue
   const mon = new Date(Date.UTC(year, month, 1)).toLocaleString("en-US", { month: "short", timeZone: "UTC" }).toUpperCase();
 
   const [days, setDays] = useState<number | null>(null);
+  const [isToday, setIsToday] = useState(false);
   const [phase, setPhase] = useState<"load" | "invite">("load");
   const [loaderGone, setLoaderGone] = useState(false);
 
   useEffect(() => {
-    setDays(Math.max(0, Math.ceil((new Date(w.dateISO).getTime() - Date.now()) / 86400000)));
+    // whole days left, dropping the leftover hours (49 days 12 hours → 49)
+    setDays(Math.max(0, Math.floor((new Date(w.dateISO).getTime() - Date.now()) / 86400000)));
+    const now = new Date();
+    setIsToday(now.getFullYear() === year && now.getMonth() === month && now.getDate() === day);
     // the loader's CSS animations start at first paint, so time it from navigation start, not from hydration
     const wait = calm() ? CALM_MS : Math.max(1200, T.load - performance.now());
     const t1 = setTimeout(() => setPhase("invite"), wait);
     const t2 = setTimeout(() => setLoaderGone(true), wait + 1800);
     return () => { clearTimeout(t1); clearTimeout(t2); };
-  }, [w.dateISO, T.load]);
+  }, [w.dateISO, T.load, year, month, day]);
 
   const left = days ?? 0;
   const pct = useCount(100, 0, T.bar, T.load - T.bar - 600, easeInOut);
@@ -90,7 +94,7 @@ export default function IntroScene({ stage, guest, onOpen }: { stage: Stage; gue
     { img: s.envCenter, big: String(day), small: "Day" },
     { img: s.envRight, big: String(year), small: "Year" },
   ];
-  const today = days === 0;
+  const today = isToday;
   const names = `${w.groom} & ${w.bride}`;
 
   return (

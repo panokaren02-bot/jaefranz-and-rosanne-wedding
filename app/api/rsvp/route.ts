@@ -85,7 +85,7 @@ async function leaveMessage(name: string, message: string, bad: (e: string, s?: 
       row: r.row.row, expectName: r.row.name, name: r.row.name, attending: r.attending,
       guests: r.attending === "yes" ? Math.max(1, Number(r.row.guests) || 1) : 0,
       phone: String(r.row.phone ?? ""),
-      message: (before ? `${before}\n\n${message}` : message).slice(0, 1000),
+      message: (before ? `${before}\n\n${message}` : message).slice(0, 2000),
     });
     // the sheet moved since it was read: a row of its own still reaches the wishes wall
     if (!res.ok && /changed|no longer/i.test(String(res.error))) res = null;
@@ -128,7 +128,7 @@ async function confirmRole(name: string, message: string, bad: (e: string, s?: n
         const before = String(row.message ?? "").trim();
         await scriptPost("updateRsvp", {
           row: row.row, expectName: row.name, name: row.name, attending: "yes", guests: Math.max(1, Number(row.guests) || 1),
-          phone: String(row.phone ?? ""), message: (before ? `${before}\n\n${message}` : message).slice(0, 1000),
+          phone: String(row.phone ?? ""), message: (before ? `${before}\n\n${message}` : message).slice(0, 2000),
         });
       }
     } else {

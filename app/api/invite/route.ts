@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   if (!to) return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
 
   if (typeof b?.message === "string") {
-    const message = b.message.trim().slice(0, 500);
+    const message = b.message.trim().slice(0, 1000);
     if (message.length < 3) return NextResponse.json({ ok: false, error: "Please write a few words." }, { status: 400 });
     const res = await scriptPost("inviteMessage", { to, message });
     if (!res.ok) return NextResponse.json({ ok: false, error: "We couldn’t send your message. Please try again." }, { status: res.error === "Invite not found" ? 404 : 502 });

@@ -34,7 +34,7 @@ export async function getWishes(): Promise<Wish[]> {
       .filter((r) => String(r.message || "").trim() && !hidden.has(String(r.submittedAt)))
       .reverse()
       .slice(0, 80)
-      .map((r) => ({ id: String(r.submittedAt), name: shortName(r.name), message: String(r.message).trim().slice(0, 500) }));
+      .map((r) => ({ id: String(r.submittedAt), name: shortName(r.name), message: String(r.message).trim().slice(0, 2000) }));
   } catch (e) {
     console.error("Could not load wishes", e);
     return [];

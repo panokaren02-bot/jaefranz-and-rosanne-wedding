@@ -6,7 +6,7 @@ import { useHiddenSections, useWedding } from "./WeddingProvider";
 import Monogram from "./Monogram";
 import { useVisualViewport } from "./useVisualViewport";
 
-const MAX_MSG = 500;
+const MAX_MSG = 1000;
 
 /** Opens after someone answers their personal letter (yes, or no from the declined card): a nudge to leave a few words for the couple. */
 export default function LetterMessage({ invite, nick, declined = false, onClose, onSent }: {

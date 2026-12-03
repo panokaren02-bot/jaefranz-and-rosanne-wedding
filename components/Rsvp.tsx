@@ -10,7 +10,7 @@ import { GuestFinder, GuestTicket, PaxPicker, initials, replyDate } from "./Rsvp
 import { useVisualViewport } from "./useVisualViewport";
 
 type Status = "idle" | "sending" | "done" | "error";
-const MAX_MSG = 500;
+const MAX_MSG = 1000;
 
 /** Other sections can open the form with: window.dispatchEvent(new Event("open-rsvp")) */
 export const openRsvp = () => window.dispatchEvent(new Event("open-rsvp"));
